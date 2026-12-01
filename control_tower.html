@@ -1,0 +1,163 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Control Tower, research + decide</title>
+<style>
+:root{--bg:#f4efe6;--ink:#2b2622;--mut:#8a8175;--line:#ddd3c4;--card:#fbf8f1;--panel:#fffdf7;
+--green:#2f6c46;--red:#a23b30;--amber:#9a7d2e;--blue:#3a6b8a;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:80px}
+.layout{display:grid;grid-template-columns:230px 1fr;max-width:1320px;margin:0 auto}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:22px 16px;border-right:1px solid var(--line);background:var(--card)}
+.side .brand{font:800 17px/1.2 Georgia,serif;margin-bottom:4px}
+.side .back{display:block;color:var(--green);text-decoration:none;font-size:12px;font-weight:600;margin-bottom:16px}
+.side h3{font:800 10px/1 sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:16px 0 7px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.side a{display:block;color:var(--ink);text-decoration:none;font-size:13px;padding:4px 0}
+.side a:hover{color:var(--green)}
+.side .eod{margin-top:20px;font:700 11px/1.3 monospace;color:var(--mut)}
+main{padding:26px 30px;min-width:0}
+h1{font:700 26px/1.2 Georgia,serif;margin:0 0 6px}
+.lede{font-size:15px;max-width:760px;margin:0 0 10px}
+.lede b{font-weight:700}
+.thesis{font:600 14px/1.45 Georgia,serif;color:var(--green);border-left:3px solid var(--green);padding:6px 0 6px 12px;margin:0 0 18px;max-width:760px}
+.nrow{display:block;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:7px}
+.nrow-top{display:flex;align-items:center;gap:12px}
+.nrow-title{flex:1;font-size:13px;color:var(--ink)}
+.nrow-found{font-size:12.5px;color:var(--mut);margin-top:5px;line-height:1.4}
+h2{font:800 13px/1 sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:30px 0 6px;border-bottom:2px solid var(--line);padding-bottom:8px;scroll-margin-top:14px}
+h2 .n{color:var(--ink);background:var(--line);border-radius:20px;font-size:11px;padding:2px 9px;margin-left:6px}
+.hint{color:var(--mut);font-size:12px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.card.night{border-left:4px solid var(--blue)}
+.card.step{border-left:4px solid var(--amber)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card-title{font-weight:700;font-size:14px;line-height:1.35}
+.date{font:700 11px/1 monospace;color:var(--mut);white-space:nowrap}
+.badgerow{margin-top:8px}
+.badge{display:inline-block;font:700 11px/1 sans-serif;border-radius:20px;padding:5px 11px}
+.badge.v-good{background:#e7f0e9;color:#235638}.badge.v-dead{background:#f3e6e3;color:#8f3327}
+.badge.v-soft{background:#f4eeda;color:#7c6420}.badge.v-neutral{background:#efe9dd;color:#6b6358}
+.n-sum{font-size:13px;margin-top:8px;color:var(--ink)}
+.n-rawwrap{margin-top:8px}
+.n-rawwrap summary{font-size:11px;color:var(--mut);cursor:pointer}
+.n-raw{font:11.5px/1.45 ui-monospace,Menlo,monospace;margin-top:6px;padding:6px 9px;border-radius:6px;background:#f1ebe0;color:var(--mut);word-break:break-word}
+.n-raw.v-good{background:#e7f0e9;color:#235638}.n-raw.v-dead{background:#f3e6e3;color:#8f3327}
+.n-raw.v-soft{background:#f4eeda;color:#7c6420}.n-raw.v-neutral{background:#efe9dd;color:#6b6358}
+.n-meta{font-size:11px;color:var(--mut);margin-top:8px}.n-meta .rep{font-family:monospace}
+.th-row{display:flex;gap:9px;margin-top:7px;font-size:12.5px}
+.th-lbl{flex:0 0 62px;color:var(--mut);font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.th-val{flex:1;color:var(--ink)}
+.tag-prop{font:700 9px/1 sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--green);border-radius:20px;padding:3px 8px;white-space:nowrap}
+.acts{display:flex;gap:8px;margin-top:11px;padding-top:11px;border-top:1px dotted var(--line)}
+.acts button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 16px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.1s}
+.acts .go{color:var(--green)} .acts .nogo{color:var(--mut)}
+.acts button:hover{border-color:var(--ink)}
+.card.sel-go{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+.card.sel-go .go{background:var(--green);color:#fff;border-color:var(--green)}
+.card.sel-nogo{opacity:.4}
+.card.sel-nogo .nogo{background:var(--mut);color:#fff;border-color:var(--mut)}
+.empty{color:var(--mut);font-style:italic;font-size:12px;padding:10px 2px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:var(--ink);color:#f4efe6;padding:11px 20px;display:flex;align-items:center;gap:16px;font-size:13px;z-index:9}
+.bar b{color:#fff}
+.bar button{background:#2f6c46;color:#fff;border:none;border-radius:7px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer}
+.bar button.clear{background:transparent;border:1px solid #6b6258;color:#cfc6b8}
+#export{display:none;margin:14px 0 0}
+#export textarea{width:100%;height:200px;border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 monospace;background:var(--card);color:var(--ink)}
+@media(max-width:680px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}main{padding:20px}}
+/* Last night, one headline + folded detail */
+.latest{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:13px 15px;margin-bottom:10px}
+.latest-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.latest-sum{font-size:14px;line-height:1.45}
+.nights-more{margin-top:2px}
+.nights-more>summary{cursor:pointer;color:var(--mut);font-size:13px;font-weight:700;padding:6px 0;list-style:none}
+.nights-more>summary::-webkit-details-marker{display:none}
+.nights-more>summary:before{content:"▸ ";color:var(--mut)}
+.nights-more[open]>summary:before{content:"▾ "}
+.nights-more .nights-list{margin-top:10px}
+.step-line{font-size:13px;margin-top:7px;color:var(--ink);line-height:1.45}
+.cl{font-size:13px;margin-top:8px;line-height:1.45;color:var(--ink)}
+.cl-k{display:block;font:700 10px/1.3 sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin-bottom:2px}
+</style></head><body>
+<div class=layout>
+<nav class=side>
+  <div class=brand>🗼 Control Tower</div>
+  <a class=back href="ceo_dashboard.html">← CEO dashboard</a>
+  <h3>Sections</h3>
+  <a href="#lastnight">Last night</a>
+  <a href="#decisions">Run tonight</a>
+  
+  <h3>Related</h3>
+  <a href="night_findings.html">Research log</a>
+  <div class=eod>2026-11-30</div>
+</nav>
+<main>
+<section id=overview>
+<h1>Control Tower</h1>
+<p class=lede>Each night, the research agent takes <b>one</b> trading idea and tests whether it really makes money or just got lucky. Below: last night's result, and what to run next.</p>
+</section>
+
+<h2 id=lastnight>🌙 Last night</h2>
+<div class=hint>What the agent found, and what to do about it.</div>
+<div class="latest"><div class="latest-top"><span class="badge v-dead">❌ Dead end</span><span class="date">2026-11-30</span></div><div class="cl"><span class="cl-k">What we found</span> No memory in the daily CLV sign (one-day autocorrelation +0.007). The long leg lost 0.46 percent per trade net over 20 days, worse than a coin flip. Rejected.</div><div class="cl"><span class="cl-k">Next step</span> Drop it, the close-vs-range sign carries no tradeable persistence. Do not wire it in.</div></div><details class="nights-more"><summary>See the 7 earlier nights</summary><div class="nights-list"><div class="nrow"><div class="nrow-top"><span class="badge v-dead">❌ Dead end</span><span class="nrow-title">IWM micro/large rotation plus VXV/VIX backwardation</span><span class="date">2026-11-26</span></div><div class="nrow-found">Not live: the B2 micro/large rotation sat at 1/3 and never hit 2 since Oct 1, and T1 (VXV/VIX) showed backwardation at 0.929 on Nov 25. Rejected as a live setup.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-dead">❌ Dead end</span><span class="nrow-title">Cheap VIX-spike hedge tiers with SKEW</span><span class="date">2026-11-23</span></div><div class="nrow-found">Deferred: VIX at 35.9 with VIX3M/VIX at 0.86, and SKEW 138.8 is off and rejected. The hedge only arms if VIX falls below 29.5 (tier 2) then 17.1 (tier 3).</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-dead">❌ Dead end</span><span class="nrow-title">Gold and S&amp;P both at highs hidden fear</span><span class="date">2026-11-19</span></div><div class="nrow-found">Data contradicted the fragility story. Across 20 episodes, SPY rose 0.7 percent at 60 days versus 1.6 percent baseline and had a worse 60-day drawdown, minus 6.2 versus minus 3.8. Rejected.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-soft">🟡 Not sure yet</span><span class="nrow-title">Midterm-year year-end rally still holds</span><span class="date">2026-11-16</span></div><div class="nrow-found">Midterm-year Oct-low to Apr-end rose 19 of 19 times, median +13.7 percent versus +2.7 to +5.3 in other years. Only 19 cases and a well-known cycle, so marginal.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-dead">❌ Dead end</span><span class="nrow-title">Fade UNUSUAL screener played in reverse</span><span class="date">2026-11-12</span></div><div class="nrow-found">Shorts lost in 8 of 9 buckets. Shorting UNUSUAL 10 days before its DEAD tag lost 3.4 percent, so the death came from recent noise not a stable fade. Rejected.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-dead">❌ Dead end</span><span class="nrow-title">Detrended SKEW z-score 1990-2014 test</span><span class="date">2026-11-09</span></div><div class="nrow-found">Frozen z of 1.5 or more went the wrong way before 2015, plus 0.10 percent, and crises hit only 5 of 9 times versus a 65 percent base rate. Rejected.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-dead">❌ Dead end</span><span class="nrow-title">Overnight versus intraday tug of war</span><span class="date">2026-11-05</span></div><div class="nrow-found">Long-short lost, net Sharpe minus 0.47 at 20 days, with the best short leg not beating chance. Rejected.</div></div></div></details>
+
+<h2 id=decisions>🎯 Run tonight: your call <span class=n>1</span></h2>
+<div class=hint>Tap <b>GO</b> on what to run tonight, <b>NOGO</b> to skip, then <b>Copy plan</b> and paste it back to me. That is all you need to do here.</div>
+<div class=grid><div class="card step" data-id="s0"><div class="card-top"><span class="card-title">Carver vol targeting vs fixed sizing</span></div><div class="cl"><span class="cl-k">What it tests</span> Resize the live book daily so exposure targets 10, 15 or 20 percent annualized against its 25-day EWMA realized vol, capped at 2x, comparing net Sharpe and drawdown to fixed sizing.</div><div class="cl"><span class="cl-k">Why it matters</span> If a target clearly cuts drawdown for similar return, it becomes the default book sizing rule. If not, keep fixed sizing.</div><div class="acts"><button class="go" data-id="s0" data-act="go">✓ GO</button><button class="nogo" data-id="s0" data-act="nogo">✕ NOGO</button></div></div></div>
+
+
+
+<div id=export><textarea readonly></textarea></div>
+</main>
+</div>
+
+<div class=bar>
+  <span><b id=gocount>0</b> GO queued</span>
+  <button class=clear onclick="ntReset()">Reset</button>
+  <button onclick="ntCopy()">📋 Copy plan for Claude Code</button>
+</div>
+
+<script>
+const KEY="night_board_v1";
+const FRAG={"s0": {"title": "[BOOK] Carver : volatility targeting du book vs sizing fixe", "base": "claude: SOURCE = angle 5, Carver « Systematic Trading » ch. 9-10 (cible de vol au niveau portefeuille, vol EWMA 25 j, cap d'exposition). Ce test diffère de D15 : le HMM a dimensionné par RÉGIME et a été REJECT. Ici la taille suit la VOL réalisée du book, aucun état caché. RÈGLE : P&L daily du book = trades des screeners VALID en prod (`screener_bt_trades`, filtre score ≥ 65). Exposition_t = cible 15 %/an / vol EWMA 25 j du book, levier cap 2×, calculée en t−1 (zéro look-ahead). Variantes cible 10/15/20 %. Baseline = taille fixe. Mesures : Sharpe net, max drawdown, Calmar, turnover, coût 10 bps par changement de taille. N_BONF = 3 cibles. DOCTRINE 8 étapes : block bootstrap de la DIFFÉRENCE de Sharpe (len ≥ 20), walk-forward 4 folds, DSR, cross-check 8 crises (le vol targeting coupe-t-il AVANT le pire, ou APRÈS ?). OUTPUT : `lib/carver_vol_target.py` + `Wiki/reports/2026-10-29_carver_vol_target.html` + verdict dans `lab/reading_list.md`. Finis par la ligne VERDICT : gain de Sharpe et de drawdown chiffrés, CI95 bootstrap de la différence."}};
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}}
+function save(o){localStorage.setItem(KEY,JSON.stringify(o))}
+function paint(){
+  const st=load();let g=0;
+  document.querySelectorAll(".card.step").forEach(c=>{
+    const s=st[c.dataset.id];
+    c.classList.toggle("sel-go",s==="go");
+    c.classList.toggle("sel-nogo",s==="nogo");
+    if(s==="go")g++;
+  });
+  document.getElementById("gocount").textContent=g;
+}
+document.querySelectorAll(".acts button").forEach(b=>b.addEventListener("click",()=>{
+  const st=load(),id=b.dataset.id,act=b.dataset.act;
+  st[id]=(st[id]===act)?undefined:act;   // re-click same = clear
+  if(!st[id])delete st[id];
+  save(st);paint();
+}));
+function ntCopy(){
+  const st=load(),go=[];
+  document.querySelectorAll(".card.step").forEach(c=>{
+    if(st[c.dataset.id]==="go"&&FRAG[c.dataset.id])go.push(FRAG[c.dataset.id]);
+  });
+  let txt;
+  if(!go.length){txt="No GO selected. Hit GO on the next steps you want the night agent to run.";}
+  else{
+    txt="Queue these for the research night agent, turn each into a research_queue.md brief "
+      +"(house rigor: permutation \u22655000, Bonferroni, block bootstrap, 8-crisis cross-check, "
+      +"end with a VERDICT line) and append them to the TOP of the VPS queue "
+      +"(/opt/screeners/lab/research_queue.md):\n\n"
+      +go.map((f,i)=>(i+1)+") "+f.title+(f.base?"\n   base: "+f.base:"")).join("\n\n");
+  }
+  const ex=document.getElementById("export"),ta=ex.querySelector("textarea");
+  ex.style.display="block";ta.value=txt;ta.select();
+  try{navigator.clipboard.writeText(txt);}catch(e){}
+  ex.scrollIntoView({behavior:"smooth"});
+}
+function ntReset(){if(confirm("Clear all GO/NOGO?")){localStorage.removeItem(KEY);paint();}}
+paint();
+</script>
+</body></html>

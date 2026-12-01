@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Money &amp; Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+Pro:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: auto; }
+body { background: #f9f5ee; color: #1a1a1a; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+
+.layout { display: flex; min-height: 100vh; }
+nav.toc {
+  position: sticky; top: 0; width: 280px; height: 100vh;
+  background: #ffffff; border-right: 1px solid #d8cfbb;
+  padding: 28px 22px; overflow-y: auto; flex-shrink: 0;
+}
+nav.toc h1 { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 18px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.3px; }
+nav.toc .sub { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-style: italic; font-size: 11px; color: #888888; margin-bottom: 14px; }
+nav.toc .meta { font-size: 9.5px; color: #888888; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #d8cfbb; }
+nav.toc h3 { font-size: 9.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #1a1a1a; margin: 14px 0 5px; }
+nav.toc a { display: block; font-size: 11px; color: #555555; text-decoration: none; padding: 3px 0 3px 8px; margin-left: -10px; border-left: 2px solid transparent; transition: all 0.15s ease; }
+nav.toc a:hover { color: #1a1a1a; border-left-color: #8b5cf6; background: #efe7d6; }
+nav.toc a .badge { font-size: 9px; padding: 1px 4px; border-radius: 2px; margin-left: 6px; color: #fff; }
+
+main { flex: 1; padding: 32px 44px 80px; max-width: 1280px; }
+
+header.intro {
+  background: #ffffff; color: #1a1a1a; padding: 36px 48px 44px;
+  border-radius: 6px; margin-bottom: 28px; box-shadow: 0 6px 26px rgba(0,0,0,0.4);
+}
+header.intro .eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 2.4px; text-transform: uppercase;
+  color: #8b5cf6; margin-bottom: 10px;
+}
+header.intro h1 {
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 900; font-size: 28px;
+  letter-spacing: -0.3px; line-height: 1.15; color: #1a1a1a; max-width: 920px;
+}
+header.intro .deck {
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-style: italic; font-size: 16px;
+  color: #555555; margin-top: 10px; max-width: 820px; line-height: 1.45;
+}
+header.intro .meta-line {
+  margin-top: 16px; font-size: 11px; color: #888888;
+  font-family: 'JetBrains Mono', monospace; letter-spacing: 0.4px;
+}
+
+/* === Data Freshness Banner === */
+.freshness-banner {
+  margin: 18px 0 24px; padding: 18px 22px; border-radius: 6px;
+  background: #fff; border: 3px solid #2a8a2a;
+  box-shadow: 0 2px 8px rgba(42,138,42,0.15);
+}
+.freshness-headline {
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 900; font-size: 20px;
+  letter-spacing: 0.3px; margin-bottom: 14px;
+}
+.freshness-details {
+  display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;
+}
+.freshness-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 4px;
+  background: #efe7d6; border: 1.5px solid #2a8a2a;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  color: #1a1a1a;
+}
+.freshness-chip .freshness-icon { font-size: 14px; }
+.freshness-chip .freshness-label {
+  text-transform: uppercase; font-size: 10px; letter-spacing: 0.6px;
+  color: #555555; font-weight: 700;
+}
+.freshness-chip .freshness-value { font-weight: 800; color: #1a1a1a; }
+.freshness-chip .freshness-suffix { color: #888888; font-size: 10px; font-style: italic; margin-left: 2px; }
+.freshness-intraday {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #1a1a1a;
+  padding: 8px 0 2px; margin-bottom: 8px;
+}
+.freshness-explain {
+  font-size: 12px; color: #555555; line-height: 1.5;
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-style: italic;
+  border-top: 1px solid rgba(184,154,58,0.3); padding-top: 10px;
+}
+
+/* Sidebar mini status — single line, matches menu typography */
+.toc .meta-fresh-mini {
+  margin: 8px 0 14px; padding: 0;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  font-family: 'Inter', sans-serif;
+}
+.toc .meta-fresh-mini.fresh { color: #4ade80; }
+.toc .meta-fresh-mini.stale { color: #ef4444; }
+
+section.section {
+  background: #ffffff; color: #1a1a1a; padding: 28px 32px 32px;
+  border-radius: 6px; margin-bottom: 22px; box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+  scroll-margin-top: 16px;
+}
+nav.toc a.active { color: #1a1a1a; font-weight: 700; border-left-color: #8b5cf6; background: #efe7d6; }
+section.section .card-meta {
+  display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px;
+  padding-bottom: 12px; border-bottom: 1px solid #d8cfbb;
+}
+section.section .card-num {
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 700; font-size: 26px;
+  color: #8b5cf6; letter-spacing: -0.3px; line-height: 1; flex-shrink: 0;
+}
+section.section .card-eyebrow {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase;
+  color: #888888; margin-bottom: 3px;
+}
+section.section .card-title {
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 700; font-size: 18px;
+  color: #1a1a1a; line-height: 1.25;
+}
+.status-badge {
+  display: inline-block; font-family: 'Inter', sans-serif; font-size: 9px;
+  font-weight: 600; letter-spacing: 1px; padding: 2px 7px; border-radius: 3px;
+  color: #fff; margin-left: 8px; vertical-align: middle; text-transform: uppercase;
+}
+
+table.data-table {
+  width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px; background: #ffffff; margin-bottom: 14px;
+}
+table.data-table thead th {
+  background: #1a1a1a; color: #ffffff; padding: 9px 7px; text-align: right;
+  font-weight: 600; letter-spacing: 0.4px; font-size: 10px; font-family: 'Inter', sans-serif;
+  text-transform: uppercase; border-right: 1px solid #3a3322;
+}
+table.data-table thead th:first-child { text-align: left; }
+table.data-table tbody td {
+  padding: 6px 7px; text-align: right; border-bottom: 1px solid #e5e0d0;
+  border-right: 1px solid #f1e6b8; color: #1a1a1a;
+}
+table.data-table tbody td:first-child {
+  text-align: left; font-weight: 700; background: #1a1a1a; color: #ffffff; font-size: 12px;
+}
+.table-caption {
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-style: italic; font-size: 13px;
+  color: #6B5C2A; margin-bottom: 8px;
+}
+
+td.hot-1 { background: #fbe5be; color: #4d3c00; }
+td.hot-2 { background: #f7d39a; color: #4d3c00; }
+td.hot-3 { background: #f1bb70; color: #2e2200; }
+td.hot-4 { background: #d97a3d; color: #fff; }
+td.hot-5 { background: #a73a1f; color: #fff; font-weight: 600; }
+td.cool-1 { background: #d6e4d2; color: #1f3024; }
+td.cool-2 { background: #b6d2b1; color: #1f3024; }
+td.cool-3 { background: #8cba85; color: #fff; }
+td.cool-4 { background: #5d9e63; color: #fff; }
+td.cool-5 { background: #2f6c46; color: #fff; font-weight: 600; }
+td.neutral { background: #ffffff; }
+
+.gauge { background: #ffffff; padding: 18px 22px; border-radius: 4px; border: 1px solid #e5e0d0; margin-bottom: 14px; }
+.gauge-track { position: relative; height: 8px; background: #e5e0d0; border-radius: 4px; overflow: hidden; }
+.gauge-fill { height: 100%; transition: width 0.3s ease; }
+.gauge-marker { position: absolute; top: -3px; width: 2px; height: 14px; background: #1a1a1a; }
+.gauge-meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; }
+.gauge-value { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: #1a1a1a; }
+.gauge-tier { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 18px; font-weight: 700; }
+.gauge-desc { margin-top: 6px; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-style: italic; font-size: 13px; color: #6B5C2A; }
+.gauge-na { padding: 18px 22px; }
+
+.brick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.brick { background: #ffffff; padding: 14px 16px; border-radius: 4px; border: 1px solid #e5e0d0; text-align: center; }
+.brick-on { background: #d6e4d2; border-color: #5d9e63; }
+.brick-off { background: #ffffff; }
+.brick-light { font-size: 18px; margin-bottom: 4px; }
+.brick-name { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 700; font-size: 13px; color: #1a1a1a; margin-bottom: 4px; }
+.brick-detail { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #6B5C2A; }
+
+.interp {
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 14.5px; line-height: 1.55;
+  color: #1a1a1a; padding: 14px 18px; background: #ffffff; border-left: 3px solid #8b5cf6;
+  border-radius: 0 4px 4px 0; margin-bottom: 12px;
+}
+.interp ul { margin: 8px 0 8px 0; padding-left: 22px; }
+.interp li { margin: 5px 0; line-height: 1.5; }
+.interp li strong { color: #555555; }
+.interp p { margin: 6px 0; }
+.interp p + p { margin-top: 10px; }
+.ai-take { background: #f6f1e7; border-left: 3px solid #2f6c46; border-radius: 0 4px 4px 0; padding: 12px 18px; margin-top: 10px; }
+.ai-take-label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #2f6c46; margin-bottom: 5px; }
+.ai-take-text { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 13.5px; line-height: 1.55; color: #1a1a1a; }
+.ai-take-text p { margin: 0 0 8px; }
+.ai-take-text p:last-child { margin-bottom: 0; }
+.top-nav { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.4px; margin-bottom: 14px; }
+.top-nav a { color: #555555; text-decoration: none; padding: 2px 0; }
+.top-nav a:hover { color: #8b5cf6; }
+.top-nav .nav-sep { color: #d8cfbb; margin: 0 7px; }
+.top-nav .nav-here { color: #8b5cf6; font-weight: 700; }
+.how-to-read { background: #1a1a1a; color: #ffffff; padding: 10px 18px; border-radius: 4px; }
+.how-to-read-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+  color: #8b5cf6; margin-bottom: 5px;
+}
+summary.how-to-read-label { cursor: pointer; margin-bottom: 0; list-style: none; }
+summary.how-to-read-label::-webkit-details-marker { display: none; }
+summary.how-to-read-label::before { content: "\25B8  "; }
+details.how-to-read[open] summary.how-to-read-label::before { content: "\25BE  "; }
+details.how-to-read[open] { padding-bottom: 14px; }
+details.how-to-read[open] .how-to-read-text { margin-top: 7px; }
+.how-to-read-text { font-size: 12.5px; line-height: 1.55; }
+
+.narrative-head {
+  background: #ffffff; padding: 18px 24px; border-radius: 4px;
+  margin-bottom: 18px;
+}
+.narrative-headline {
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 28px; font-weight: 900;
+  letter-spacing: -0.3px; line-height: 1.15;
+}
+.narrative-para {
+  background: #ffffff; padding: 18px 22px; border-radius: 4px; margin-bottom: 14px;
+  border-left: 3px solid #d8cfbb;
+}
+.narrative-para-title {
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 700; font-size: 24px;
+  color: #1a1a1a; margin-bottom: 14px; letter-spacing: -0.3px;
+  line-height: 1.25; text-transform: none;
+}
+.trade-title {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px;
+  padding: 8px 0; margin-bottom: 8px;
+  border-bottom: 2px solid #8b5cf6;
+}
+.trade-num { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 700; font-size: 22px; color: #8b5cf6; }
+.trade-ticker {
+  font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 32px;
+  letter-spacing: -0.5px; line-height: 1;
+}
+.trade-ticker-long { color: #2f6c46; }
+.trade-ticker-short { color: #a73a1f; }
+.trade-ticker-rotation { color: #5d9e63; }
+.trade-side {
+  font-family: 'Inter', sans-serif; font-weight: 700; font-size: 12px;
+  letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 9px;
+  border-radius: 3px; color: #fff;
+}
+.trade-side-long { background: #2f6c46; }
+.trade-side-short { background: #a73a1f; }
+.trade-side-rotation { background: #5d9e63; }
+.trade-conv {
+  font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600;
+  color: #555555; padding: 3px 8px; background: #fbe5be; border-radius: 3px;
+}
+.trade-setup {
+  width: 100%; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-style: italic;
+  font-size: 14px; color: #6B5C2A; margin-top: 4px;
+}
+.narrative-para-body {
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 15.5px; line-height: 1.6;
+  color: #1a1a1a;
+}
+.narrative-para-body strong { font-weight: 700; color: #555555; }
+.narrative-para-body em { font-style: italic; color: #6B5C2A; }
+.data-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.data-chip {
+  display: inline-flex; align-items: baseline; gap: 7px; padding: 6px 12px;
+  border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  border: 1px solid rgba(0,0,0,0.15);
+}
+.data-chip.chip-light { color: #1a1a1a; }
+.data-chip.chip-dark { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+.chip-light .chip-label { color: #1a1a1a; opacity: 0.65; font-weight: 500; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+.chip-light .chip-value { color: #1a1a1a; font-weight: 800; }
+.chip-dark .chip-label { color: rgba(255,255,255,0.85); font-weight: 500; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+.chip-dark .chip-value { color: #ffffff; font-weight: 800; }
+.unavailable { padding: 22px; background: #ffffff; border: 1px dashed #8b5cf6; border-radius: 4px; text-align: center; }
+.unav-icon { font-size: 22px; margin-bottom: 6px; color: #8b5cf6; }
+.unav-text { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-style: italic; color: #6B5C2A; font-size: 14px; }
+.unav-tag { display: inline-block; font-family: 'Inter', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; background: #8b5cf6; color: #fff; margin-bottom: 8px; }
+.unav-eta { margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #888888; }
+
+/* Compact signal-group table: small monospace sub-line under each signal name */
+.data-table td .sig-sub { display: block; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #888888; font-weight: 400; margin-top: 2px; line-height: 1.3; white-space: normal; }
+.data-table td .sig-na { color: #a73a1f; font-style: italic; }
+
+/* Collapsible TOC groups (menu folds by theme) */
+nav.toc details.toc-group { margin: 12px 0 4px; }
+nav.toc details.toc-group > summary { font-size: 9.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8b5cf6; cursor: pointer; list-style: none; padding: 5px 0; border-bottom: 1px solid #d8cfbb; outline: none; }
+nav.toc details.toc-group > summary::-webkit-details-marker { display: none; }
+nav.toc details.toc-group > summary::before { content: '▸ '; }
+nav.toc details.toc-group[open] > summary::before { content: '▾ '; }
+nav.toc details.toc-group > a { margin-top: 2px; }
+
+/* Collapsible section bodies (drill-down scans) */
+section.section details.sec-collapse { margin-top: 4px; }
+section.section details.sec-collapse > summary { cursor: pointer; list-style: none; color: #8b5cf6; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 0; outline: none; }
+section.section details.sec-collapse > summary::-webkit-details-marker { display: none; }
+section.section details.sec-collapse > summary::before { content: '▸ Show detail'; }
+section.section details.sec-collapse[open] > summary::before { content: '▾ Hide detail'; }
+
+footer.page-footer {
+  margin-top: 36px; padding: 20px 0; border-top: 1px solid #d8cfbb; color: #888888;
+  font-size: 11px; font-family: 'JetBrains Mono', monospace; text-align: center;
+}
+
+@media (max-width: 1024px) {
+  .layout { flex-direction: column; }
+  nav.toc { position: relative; width: 100%; height: auto; max-height: 50vh; }
+  main { padding: 20px 14px 60px; }
+  header.intro h1 { font-size: 22px; }
+  .brick-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+main > section[id] { background:#ffffff; border:1px solid #e7e0cf; border-radius:9px;
+  padding:16px 20px 6px; margin-bottom:16px; box-shadow:0 1px 2px rgba(60,50,30,.04); }
+section.section .card-eyebrow { color:#a08a5c; }
+table.data-table { font-size:11.5px; border:1px solid #ece4d2; border-radius:6px; overflow:hidden; }
+table.data-table thead th { background:#efe7d6; color:#6b5d44; border-right:1px solid #e4dcc8;
+  border-bottom:2px solid #ddd3bd; }
+table.data-table tbody td { border-right:1px solid #f2ecdc; border-bottom:1px solid #efe9da; }
+table.data-table tbody td:first-child { background:#faf6ec; color:#1a1a1a; }
+table.data-table tbody tr:nth-child(even) td { background:#fcfaf4; }
+table.data-table tbody tr:nth-child(even) td:first-child { background:#f6f1e4; }
+table.data-table tbody tr:hover td { background:#f3ece0; }
+.how-to-read { background:#f4eee2; color:#5a4f3a; border:1px solid #e7e0cf; }
+.how-to-read-label { color:#9a8a5c; }
+.interp { background:#faf7ef; }
+.pill { display:inline-block; font-family:'Inter',sans-serif; font-size:10px; font-weight:700;
+  letter-spacing:.3px; padding:2px 9px; border-radius:11px; line-height:1.5; }
+.pill-green { background:#d6e4d2; color:#1f4d2e; }
+.pill-amber { background:#f4e3bf; color:#79560f; }
+.pill-red { background:#f0d6cf; color:#8a2f20; }
+.pill-grey { background:#e9e3d5; color:#6b5d44; }
+.dots { font-size:12px; letter-spacing:1.5px; vertical-align:middle; }
+.dots .off { color:#cdc3aa; }
+.dot-label { font-family:'Inter',sans-serif; font-size:11px; font-weight:600; margin-left:5px; }
+.kpi-strip { display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start;
+  padding:11px 16px; background:#faf6ec; border:1px solid #ece4d2; border-radius:8px; margin:2px 0 12px; }
+.kpi-label { font-family:'Inter',sans-serif; font-size:9px; font-weight:700; letter-spacing:1.1px;
+  text-transform:uppercase; color:#a08a5c; }
+.kpi-value { font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:700; color:#1a1a1a;
+  margin-top:2px; line-height:1.2; }
+.kpi-value .sub { font-size:11px; font-weight:500; color:#8a7a5c; }
+.chip-bar { font-family:'Inter',sans-serif; font-size:12px; color:#8a7a5c; margin:0 0 12px; }
+.chip { display:inline-block; background:#fff; border:1px solid #e0d6c0; border-radius:12px;
+  padding:2px 10px; margin:2px 4px 2px 0; font-weight:700; color:#5b6b8c; }
+</style>
+</head><body>
+<div class="layout">
+  <nav class="toc">
+    <h1>Smart Money &amp; Flow</h1>
+    <div class="sub">Editorial cockpit</div>
+    <div class="meta">Insiders 2026-11-30 · Options 2026-11-27</div>
+    <div class="meta-fresh-mini">Smart Money 2026-11-30</div>
+    <details class="toc-group" open><summary>Today</summary><a href="#verdict">Today's smart money</a><a href="#actionable">Actionable today</a></details><details class="toc-group" open><summary>Informed money</summary><a href="#buys">Insider Buys</a><a href="#confluence">Insider x Options</a><a href="#bets">Biggest Options Bets</a></details><details class="toc-group"><summary>Detail</summary><a href="#setups">Insider to Setup</a><a href="#sentiment">Insider Sentiment</a><a href="#prints">Unusual Options Premium</a><a href="#earnings">Pre-Earnings Buildup</a><a href="#novelty">Novel & Dormant</a></details><details class="toc-group"><summary>Money Flow</summary><a href="#conviction">Conviction Board</a><a href="#smart-dumb">Smart vs Dumb Money</a><a href="#accumulation">Accumulation Radar</a><a href="#today">Today's Money Flow</a><a href="#rs-leaders">RS Leaders Dip</a><a href="#inst13f">Institutional 13F</a><a href="#receipts">Receipts</a><a href="#flow-report">Flow Report</a></details>
+  </nav>
+  <main>
+    <header class="intro">
+      <div class="top-nav"><a href="ceo_dashboard.html">CEO</a><span style="opacity:.4;margin:0 8px">&middot;</span><a href="kerberos_dashboard.html">Kerberos</a><span style="opacity:.4;margin:0 8px">&middot;</span><a href="volatility_desk.html">Volatility</a><span style="opacity:.4;margin:0 8px">&middot;</span><a href="positioning_desk.html">Positioning &amp; Hedge</a><span style="opacity:.4;margin:0 8px">&middot;</span><a href="trade_desk.html">Trade Desk</a></div>
+      <div class="eyebrow">Insiders 2026-11-30 · Options 2026-11-27</div>
+      <div class="data-freshness">Insiders <strong>2026-11-30</strong> &middot; options flow <strong>2026-11-27</strong></div>
+      <h1>Smart Money &amp; Flow</h1>
+      <div class="deck">Insider buys, options whales, and where the money is moving in stocks, on one page.</div>
+    </header>
+    <section id="verdict"><div style="border-left:4px solid #2f6c46;background:#eef3ec;border-radius:0 8px 8px 0;padding:16px 20px;margin:4px 0 14px"><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#2f6c46">&#129504; Today's smart money</div><div style="font-size:14.5px;line-height:1.6;color:#1a1a1a;margin-top:6px"><p>Kymera is where the day&#x27;s real money went, and it is the one name where an informed buyer and a defined-risk options structure line up. A director put <strong>$625.0M</strong> of open-market cash to work at <strong>150.37</strong>, and the bull call spread on <strong>KYMR</strong> breaks even at <strong>176.30</strong> with a <strong>$130</strong> debit against a <strong>$370</strong> cap.</p><p>Palantir is the second confluence: a director buy of <strong>$122.3M</strong> at <strong>143.81</strong> sits with call-heavy flow and a spread breakeven at <strong>182.18</strong>. Look at <strong>KYMR</strong> first, then <strong>PLTR</strong>, and take the trade plan off the Trade Desk.</p></div><div style="margin-top:8px"><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Open the Trade Desk &#8599;</a></div></div></section><section id="actionable"><div style="border-left:4px solid #b06a4a;background:#f3ece0;border-radius:0 8px 8px 0;padding:16px 20px;margin:4px 0 8px"><div style="font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#b06a4a">&#127919; Actionable today</div><div style="font-size:19px;font-weight:800;color:#1a1a1a;margin:3px 0 2px">The desk trades, and which ones smart money is also backing</div><div style="font-size:13px;color:#6b5d44">Every trade plan (entry, stop, target) lives on the Trade Desk. <a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Open the Trade Desk &#8599;</a></div></div><div class="kpi-strip"><div><div class="kpi-label">Live trades</div><div class="kpi-value"><strong>10</strong></div></div><div><div class="kpi-label">Smart-money backed</div><div class="kpi-value"><strong>0</strong></div></div><div><div class="kpi-label">High conviction</div><div class="kpi-value"><strong>0</strong></div></div></div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Trade</th><th>Conviction</th><th>Smart money on this page</th><th></th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://www.tradingview.com/chart/?symbol=SMMT" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">SMMT</a></td><td><span style="color:#2f6c46;font-weight:700">LONG</span> &middot; Swing</td><td><span class="pill pill-amber">MEDIUM</span> <span style="color:#9a8a5c">ENTER</span></td><td><span style="color:#9a8f7a">no smart-money tag on this page</span></td><td><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Trade plan &#8599;</a></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=RBLX" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">RBLX</a></td><td><span style="color:#2f6c46;font-weight:700">LONG</span> &middot; Swing</td><td><span class="pill pill-amber">MEDIUM</span> <span style="color:#9a8a5c">ENTER</span></td><td><span style="color:#9a8f7a">no smart-money tag on this page</span></td><td><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Trade plan &#8599;</a></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=GE" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">GE</a></td><td><span style="color:#2f6c46;font-weight:700">LONG</span> &middot; Swing</td><td><span class="pill pill-amber">MEDIUM</span> <span style="color:#9a8a5c">ENTER</span></td><td><span style="color:#9a8f7a">no smart-money tag on this page</span></td><td><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Trade plan &#8599;</a></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=AMZN" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">AMZN</a></td><td><span style="color:#2f6c46;font-weight:700">LONG</span> &middot; Options &middot; bull</td><td><span class="pill pill-amber">MEDIUM</span> <span style="color:#9a8a5c">ENTER</span></td><td><span style="color:#9a8f7a">no smart-money tag on this page</span></td><td><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Trade plan &#8599;</a></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=TTWO" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">TTWO</a></td><td><span style="color:#2f6c46;font-weight:700">LONG</span> &middot; Options &middot; bull</td><td><span class="pill pill-amber">MEDIUM</span> <span style="color:#9a8a5c">ENTER</span></td><td><span style="color:#9a8f7a">no smart-money tag on this page</span></td><td><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Trade plan &#8599;</a></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=CLF" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">CLF</a></td><td><span style="color:#2f6c46;font-weight:700">LONG</span> &middot; Options &middot; bull</td><td><span class="pill pill-amber">MEDIUM</span> <span style="color:#9a8a5c">ENTER</span></td><td><span style="color:#9a8f7a">no smart-money tag on this page</span></td><td><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Trade plan &#8599;</a></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=REAL" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">REAL</a></td><td><span style="color:#2f6c46;font-weight:700">LONG</span> &middot; Small cap</td><td><span class="pill pill-amber">MEDIUM</span> <span style="color:#9a8a5c">ENTER</span></td><td><span style="color:#9a8f7a">no smart-money tag on this page</span></td><td><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Trade plan &#8599;</a></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=WS" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">WS</a></td><td><span style="color:#2f6c46;font-weight:700">LONG</span> &middot; Small cap</td><td><span class="pill pill-amber">MEDIUM</span> <span style="color:#9a8a5c">ENTER</span></td><td><span style="color:#9a8f7a">no smart-money tag on this page</span></td><td><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Trade plan &#8599;</a></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=ALLT" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">ALLT</a></td><td><span style="color:#2f6c46;font-weight:700">LONG</span> &middot; Small cap</td><td><span class="pill pill-grey">LOW</span> <span style="color:#9a8a5c">OPTIONAL</span></td><td><span style="color:#9a8f7a">no smart-money tag on this page</span></td><td><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Trade plan &#8599;</a></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=BULL" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">BULL</a></td><td><span style="color:#2f6c46;font-weight:700">LONG</span> &middot; Lottery</td><td><span class="pill pill-grey">LOW</span> <span style="color:#9a8a5c">OPTIONAL</span></td><td><span style="color:#9a8f7a">no smart-money tag on this page</span></td><td><a href="trade_desk.html" style="font-weight:700;color:#5b6b8c;text-decoration:none">Trade plan &#8599;</a></td></tr>
+  </tbody>
+</table>
+<div class="interp">These are the <strong>10</strong> live trades from the Trade Desk, the one place every trade plan lives. <strong>0</strong> of them also light up a smart-money signal on this page, insider buying or unusual options, which is the extra conviction to look for. Click Trade plan to act.</div>
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">Trades come straight from the Trade Desk's nightly selection, we never re-pick here. The smart-money column tags each trade with any insider or options signal it also fired on this page. Trades carrying a tag rank first. Entry, stop and target stay on the Trade Desk.</div>
+</details>
+</section><section id="buys">
+<div class="card-meta">
+  <span class="card-num">01</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Open-market purchases (2026-11-30)</div>
+    <div class="card-title">Insider Buys </div>
+  </div>
+</div>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p>The largest insider buy is the tell: a <strong>10%</strong> director at <strong>KYMR</strong> bought <strong>$625.0M</strong> at <strong>150.37</strong>. That is a commitment, which means the person with the most to lose is buying well above where most directors nibble.</p><p><strong>NFRX</strong> at <strong>26.51</strong> for <strong>$125.0M</strong> and <strong>PLTR</strong> at <strong>143.81</strong> for <strong>$122.3M</strong> confirm the accumulation tone, and <strong>COHR</strong> at <strong>195.07</strong> for <strong>$52.1M</strong> adds a fourth. Watch <strong>KYMR</strong> hold <strong>150.37</strong> as the line that validates the buy.</p></div>
+</div>
+<div class="kpi-strip"><div><div class="kpi-label">Largest buy</div><div class="kpi-value"><strong>$625.0M</strong></div></div><div><div class="kpi-label">Names buying</div><div class="kpi-value"><strong>41</strong></div></div><div><div class="kpi-label">Buys over $10M</div><div class="kpi-value"><strong>21</strong></div></div></div><div class="chip-bar">Top names: <span class="chip">KYMR</span><span class="chip">NFRX</span><span class="chip">PLTR</span><span class="chip">KNOP</span><span class="chip">COHR</span><span class="chip">MGM</span></div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Insider</th><th>Role</th><th>$ bought</th><th>Avg price</th><th>Txns</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://www.tradingview.com/chart/?symbol=KYMR" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">KYMR</a></td><td>Baker Bros. Advisors Lp</td><td>Dir, 10%</td><td><span style="color:#2f6c46;font-weight:700">$625.0M</span> <span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span></td><td>$150.37</td><td>1</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=NFRX" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">NFRX</a></td><td>Harrison Street Real Assets Fu</td><td>10%</td><td><span style="color:#2f6c46;font-weight:700">$125.0M</span> <span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span></td><td>$26.51</td><td>4</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=PLTR" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">PLTR</a></td><td>Thiel Peter</td><td>Dir</td><td><span style="color:#2f6c46;font-weight:700">$122.3M</span> <span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span></td><td>$143.81</td><td>1</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=KNOP" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">KNOP</a></td><td>Seglem Trygve</td><td>Dir</td><td><span style="color:#2f6c46;font-weight:700">$78.4M</span> <span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span></td><td>$16.69</td><td>2</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=COHR" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">COHR</a></td><td>Pagliuca Stephen G</td><td>Dir</td><td><span style="color:#2f6c46;font-weight:700">$52.1M</span> <span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span></td><td>$195.07</td><td>3</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=MGM" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">MGM</a></td><td>Meister Keith A.</td><td>Dir</td><td><span style="color:#2f6c46;font-weight:700">$51.7M</span> <span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span></td><td>$29.64</td><td>1</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=ROL" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">ROL</a></td><td>Lor Inc</td><td>10%</td><td><span style="color:#2f6c46;font-weight:700">$50.0M</span> <span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span></td><td>$34.59</td><td>1</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=BBTX" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">BBTX</a></td><td>Ra Capital Management, L.P.</td><td>Dir, 10%</td><td><span style="color:#2f6c46;font-weight:700">$46.6M</span> <span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span></td><td>$15.79</td><td>1</td></tr>
+  </tbody>
+</table>
+</section><section id="confluence">
+<div class="card-meta">
+  <span class="card-num">02</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Insider buying meeting bullish options flow</div>
+    <div class="card-title">Insider x Options Confluence </div>
+  </div>
+</div>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p>Insider buying and bullish options flow agree on <strong>KYMR</strong> and <strong>PLTR</strong>, and that agreement is the edge. <strong>KYMR</strong> pairs a <strong>$625.0M</strong> director buy at <strong>150.37</strong> with a call spread breaking even at <strong>176.30</strong>.</p><p><strong>PLTR</strong> pairs a <strong>$122.3M</strong> director buy at <strong>143.81</strong> with calls leaning and a spread breakeven at <strong>182.18</strong>. Two informed reads on the same name rarely line up, so weight these over the rest.</p><p>Own <strong>KYMR</strong> premium, not the stock.</p></div>
+</div>
+
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Signal</th><th>Cluster buy</th><th>Avg buy size</th><th>Insider to flow gap</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://www.tradingview.com/chart/?symbol=CTGO" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">CTGO</a></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">strong</span></td><td>yes</td><td>$118K</td><td>2d</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=FF" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">FF</a></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">strong</span></td><td>yes</td><td>$77K</td><td>3d</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=STWD" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">STWD</a></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">strong</span></td><td>yes</td><td>$6.2M</td><td>0d</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=LBRT" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">LBRT</a></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">strong</span></td><td>yes</td><td>$215K</td><td>0d</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=SEI" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">SEI</a></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">strong</span></td><td>yes</td><td>$168K</td><td>0d</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=CTEV" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">CTEV</a></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">strong</span></td><td>no</td><td>$2.0M</td><td>0d</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=LKQ" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">LKQ</a></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">strong</span></td><td>yes</td><td>$264K</td><td>4d</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=LPTH" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">LPTH</a></td><td><span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span><span class="dot-label" style="color:#b7791f">elevated</span></td><td>yes</td><td>$15K</td><td>0d</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=BORR" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">BORR</a></td><td><span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span><span class="dot-label" style="color:#b7791f">elevated</span></td><td>no</td><td>$5.3M</td><td>0d</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=UPST" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">UPST</a></td><td><span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span><span class="dot-label" style="color:#b7791f">elevated</span></td><td>no</td><td>$920K</td><td>4d</td></tr>
+  </tbody>
+</table>
+</section><section id="bets">
+<div class="card-meta">
+  <span class="card-num">03</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Where the biggest options money went</div>
+    <div class="card-title">Biggest Options Bets </div>
+  </div>
+</div>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p><strong>MU</strong> carries the largest premium at <strong>$2.0B</strong>, and its flow is balanced, which means the biggest single wager has no direction. <strong>NVDA</strong> at <strong>$1.1B</strong>, <strong>TSLA</strong> at <strong>$1.0B</strong>, and <strong>AMD</strong> at <strong>$707.3M</strong> all lean calls, so the semis and growth complex run one way.</p><p><strong>META</strong> at <strong>$432.9M</strong> and <strong>ANT</strong> at <strong>$332.9M</strong> add to the call-leaning cluster. Crowding in call-leaning semis means upside is priced, so pay up only on <strong>MU</strong> once its lean resolves.</p></div>
+</div>
+<div class="kpi-strip"><div><div class="kpi-label">Top premium</div><div class="kpi-value"><strong>$2.0B</strong></div></div><div><div class="kpi-label">Single names</div><div class="kpi-value"><strong>20</strong></div></div><div><div class="kpi-label">Call vs put lean</div><div class="kpi-value"><span class="pill pill-green">16 calls</span> <span class="pill pill-red">1 puts</span></div></div></div><div class="chip-bar">Top names: <span class="chip">MU</span><span class="chip">NVDA</span><span class="chip">TSLA</span><span class="chip">AMD</span><span class="chip">META</span><span class="chip">ANT</span></div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Total premium</th><th>Calls $</th><th>Puts $</th><th>Lean</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://www.tradingview.com/chart/?symbol=MU" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">MU</a></td><td><strong>$2.0B</strong></td><td>$1.0B</td><td>$949.0M</td><td><span class="pill pill-grey">balanced</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=NVDA" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">NVDA</a></td><td><strong>$1.1B</strong></td><td>$772.6M</td><td>$364.1M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=TSLA" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">TSLA</a></td><td><strong>$1.0B</strong></td><td>$753.9M</td><td>$274.8M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=AMD" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">AMD</a></td><td><strong>$707.3M</strong></td><td>$416.2M</td><td>$291.1M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=META" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">META</a></td><td><strong>$432.9M</strong></td><td>$338.5M</td><td>$94.3M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=ANT" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">ANT</a></td><td><strong>$332.9M</strong></td><td>$254.2M</td><td>$78.7M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=SNDK" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">SNDK</a></td><td><strong>$304.2M</strong></td><td>$189.6M</td><td>$114.6M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=AAPL" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">AAPL</a></td><td><strong>$270.1M</strong></td><td>$186.9M</td><td>$83.2M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=AMZN" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">AMZN</a></td><td><strong>$254.2M</strong></td><td>$195.8M</td><td>$58.4M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=GOOGL" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">GOOGL</a></td><td><strong>$227.4M</strong></td><td>$158.2M</td><td>$69.2M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=ZIM" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">ZIM</a></td><td><strong>$225.3M</strong></td><td>$222.9M</td><td>$2.4M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=MSTR" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">MSTR</a></td><td><strong>$224.7M</strong></td><td>$147.8M</td><td>$77.0M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=SPCX" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">SPCX</a></td><td><strong>$223.9M</strong></td><td>$168.0M</td><td>$55.8M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=SOXL" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">SOXL</a></td><td><strong>$206.0M</strong></td><td>$96.4M</td><td>$109.7M</td><td><span class="pill pill-grey">balanced</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=INTC" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">INTC</a></td><td><strong>$196.4M</strong></td><td>$110.9M</td><td>$85.5M</td><td><span class="pill pill-grey">balanced</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=AVGO" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">AVGO</a></td><td><strong>$176.2M</strong></td><td>$100.6M</td><td>$75.6M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=PLTR" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">PLTR</a></td><td><strong>$167.2M</strong></td><td>$139.5M</td><td>$27.7M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=SMH" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">SMH</a></td><td><strong>$163.3M</strong></td><td>$61.5M</td><td>$101.8M</td><td><span class="pill pill-red">puts</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=MSFT" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">MSFT</a></td><td><strong>$161.2M</strong></td><td>$110.1M</td><td>$51.1M</td><td><span class="pill pill-green">calls</span></td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=DELL" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">DELL</a></td><td><strong>$149.9M</strong></td><td>$94.3M</td><td>$55.6M</td><td><span class="pill pill-green">calls</span></td></tr>
+  </tbody>
+</table>
+</section><section id="setups"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Insider to Setup</summary>
+<div class="card-meta">
+  <span class="card-num">04</span>
+  <div class="card-text">
+    <div class="card-eyebrow">What the system would express at the buy level</div>
+    <div class="card-title">Insider to Setup </div>
+  </div>
+</div>
+<div style="border:1px solid #d8cdbb;border-radius:8px;padding:12px 14px;margin:10px 0;background:#fbf8f2"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div><span style="font-weight:700;font-size:1.05em">KYMR</span> <span style="color:#5b6b8c;font-weight:600">Bull Call Spread</span></div><div style="font-size:.85em;color:#6b7280">spot $173.00 &middot; insiders bought $625.0M near $150.37</div></div><table style="width:100%;border-collapse:collapse;font-size:.9em;margin:6px 0"><tr style="border-bottom:1px solid #d8cdbb;text-align:left"><th>Action</th><th>Type</th><th>Strike</th><th>Expiry</th><th style="text-align:right">Mid</th></tr><tr><td style="font-weight:700;color:#2f6c46">BUY</td><td>CALL</td><td>$175.00</td><td>2026-12-18</td><td style="text-align:right">7.60</td></tr><tr><td style="font-weight:700;color:#b23b2e">SELL</td><td>CALL</td><td>$180.00</td><td>2026-12-18</td><td style="text-align:right">6.30</td></tr></table><div style="font-size:.9em">Net <strong>debit $130</strong> &middot; max profit <strong>$370</strong> &middot; max loss <strong>$130</strong> &middot; breakeven <strong>$176.30</strong></div><details style="margin-top:4px"><summary style="cursor:pointer;color:#5b6b8c;font-weight:600">Show math</summary><pre style="white-space:pre-wrap;background:#f3eee4;border:1px solid #d8cdbb;border-radius:6px;padding:10px;font-family:ui-monospace,monospace;font-size:.85em">BUY CALL $175.00 @ 7.60
+SELL CALL $180.00 @ 6.30
+
+Net cost: debit $130  (sum of leg mids x 100)
+Max profit: $370
+Max loss: $130
+Breakeven: $176.30</pre></details></div><div style="border:1px solid #d8cdbb;border-radius:8px;padding:12px 14px;margin:10px 0;background:#fbf8f2"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div><span style="font-weight:700;font-size:1.05em">PLTR</span> <span style="color:#5b6b8c;font-weight:600">Bull Call Spread</span></div><div style="font-size:.85em;color:#6b7280">spot $168.39 &middot; insiders bought $122.3M near $143.81</div></div><table style="width:100%;border-collapse:collapse;font-size:.9em;margin:6px 0"><tr style="border-bottom:1px solid #d8cdbb;text-align:left"><th>Action</th><th>Type</th><th>Strike</th><th>Expiry</th><th style="text-align:right">Mid</th></tr><tr><td style="font-weight:700;color:#2f6c46">BUY</td><td>CALL</td><td>$170.00</td><td>2027-01-08</td><td style="text-align:right">13.05</td></tr><tr><td style="font-weight:700;color:#b23b2e">SELL</td><td>CALL</td><td>$215.00</td><td>2027-01-08</td><td style="text-align:right">0.87</td></tr></table><div style="font-size:.9em">Net <strong>debit $1K</strong> &middot; max profit <strong>$3K</strong> &middot; max loss <strong>$1K</strong> &middot; breakeven <strong>$182.18</strong></div><details style="margin-top:4px"><summary style="cursor:pointer;color:#5b6b8c;font-weight:600">Show math</summary><pre style="white-space:pre-wrap;background:#f3eee4;border:1px solid #d8cdbb;border-radius:6px;padding:10px;font-family:ui-monospace,monospace;font-size:.85em">BUY CALL $170.00 @ 13.05
+SELL CALL $215.00 @ 0.87
+
+Net cost: debit $1K  (sum of leg mids x 100)
+Max profit: $3K
+Max loss: $1K
+Breakeven: $182.18</pre></details></div><div style="border:1px solid #d8cdbb;border-radius:8px;padding:12px 14px;margin:10px 0;background:#fbf8f2"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div><span style="font-weight:700;font-size:1.05em">COHR</span> <span style="color:#5b6b8c;font-weight:600">Bull Call Spread</span></div><div style="font-size:.85em;color:#6b7280">spot $242.64 &middot; insiders bought $52.1M near $195.07</div></div><table style="width:100%;border-collapse:collapse;font-size:.9em;margin:6px 0"><tr style="border-bottom:1px solid #d8cdbb;text-align:left"><th>Action</th><th>Type</th><th>Strike</th><th>Expiry</th><th style="text-align:right">Mid</th></tr><tr><td style="font-weight:700;color:#2f6c46">BUY</td><td>CALL</td><td>$245.00</td><td>2027-01-08</td><td style="text-align:right">25.00</td></tr><tr><td style="font-weight:700;color:#b23b2e">SELL</td><td>CALL</td><td>$310.00</td><td>2027-01-08</td><td style="text-align:right">6.50</td></tr></table><div style="font-size:.9em">Net <strong>debit $2K</strong> &middot; max profit <strong>$5K</strong> &middot; max loss <strong>$2K</strong> &middot; breakeven <strong>$263.50</strong></div><details style="margin-top:4px"><summary style="cursor:pointer;color:#5b6b8c;font-weight:600">Show math</summary><pre style="white-space:pre-wrap;background:#f3eee4;border:1px solid #d8cdbb;border-radius:6px;padding:10px;font-family:ui-monospace,monospace;font-size:.85em">BUY CALL $245.00 @ 25.00
+SELL CALL $310.00 @ 6.50
+
+Net cost: debit $2K  (sum of leg mids x 100)
+Max profit: $5K
+Max loss: $2K
+Breakeven: $263.50</pre></details></div><div style="border:1px solid #d8cdbb;border-radius:8px;padding:12px 14px;margin:10px 0;background:#fbf8f2"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div><span style="font-weight:700;font-size:1.05em">MGM</span> <span style="color:#5b6b8c;font-weight:600">Bull Call Spread</span></div><div style="font-size:.85em;color:#6b7280">spot $34.74 &middot; insiders bought $51.7M near $29.64</div></div><table style="width:100%;border-collapse:collapse;font-size:.9em;margin:6px 0"><tr style="border-bottom:1px solid #d8cdbb;text-align:left"><th>Action</th><th>Type</th><th>Strike</th><th>Expiry</th><th style="text-align:right">Mid</th></tr><tr><td style="font-weight:700;color:#2f6c46">BUY</td><td>CALL</td><td>$35.00</td><td>2026-12-18</td><td style="text-align:right">1.60</td></tr><tr><td style="font-weight:700;color:#b23b2e">SELL</td><td>CALL</td><td>$45.00</td><td>2026-12-18</td><td style="text-align:right">0.05</td></tr></table><div style="font-size:.9em">Net <strong>debit $155</strong> &middot; max profit <strong>$845</strong> &middot; max loss <strong>$155</strong> &middot; breakeven <strong>$36.55</strong></div><details style="margin-top:4px"><summary style="cursor:pointer;color:#5b6b8c;font-weight:600">Show math</summary><pre style="white-space:pre-wrap;background:#f3eee4;border:1px solid #d8cdbb;border-radius:6px;padding:10px;font-family:ui-monospace,monospace;font-size:.85em">BUY CALL $35.00 @ 1.60
+SELL CALL $45.00 @ 0.05
+
+Net cost: debit $155  (sum of leg mids x 100)
+Max profit: $845
+Max loss: $155
+Breakeven: $36.55</pre></details></div><div style="border:1px solid #d8cdbb;border-radius:8px;padding:12px 14px;margin:10px 0;background:#fbf8f2"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div><span style="font-weight:700;font-size:1.05em">ROL</span> <span style="color:#5b6b8c;font-weight:600">Bull Call Spread</span></div><div style="font-size:.85em;color:#6b7280">spot $37.49 &middot; insiders bought $50.0M near $34.59</div></div><table style="width:100%;border-collapse:collapse;font-size:.9em;margin:6px 0"><tr style="border-bottom:1px solid #d8cdbb;text-align:left"><th>Action</th><th>Type</th><th>Strike</th><th>Expiry</th><th style="text-align:right">Mid</th></tr><tr><td style="font-weight:700;color:#2f6c46">BUY</td><td>CALL</td><td>$37.50</td><td>2026-12-18</td><td style="text-align:right">1.65</td></tr><tr><td style="font-weight:700;color:#b23b2e">SELL</td><td>CALL</td><td>$45.00</td><td>2026-12-18</td><td style="text-align:right">0.10</td></tr></table><div style="font-size:.9em">Net <strong>debit $155</strong> &middot; max profit <strong>$595</strong> &middot; max loss <strong>$155</strong> &middot; breakeven <strong>$39.05</strong></div><details style="margin-top:4px"><summary style="cursor:pointer;color:#5b6b8c;font-weight:600">Show math</summary><pre style="white-space:pre-wrap;background:#f3eee4;border:1px solid #d8cdbb;border-radius:6px;padding:10px;font-family:ui-monospace,monospace;font-size:.85em">BUY CALL $37.50 @ 1.65
+SELL CALL $45.00 @ 0.10
+
+Net cost: debit $155  (sum of leg mids x 100)
+Max profit: $595
+Max loss: $155
+Breakeven: $39.05</pre></details></div><div style="border:1px solid #d8cdbb;border-radius:8px;padding:12px 14px;margin:10px 0;background:#fbf8f2"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div><span style="font-weight:700;font-size:1.05em">PEPG</span> <span style="color:#5b6b8c;font-weight:600">Bull Call Spread</span></div><div style="font-size:.85em;color:#6b7280">spot $4.41 &middot; insiders bought $43.1M near $5.00</div></div><table style="width:100%;border-collapse:collapse;font-size:.9em;margin:6px 0"><tr style="border-bottom:1px solid #d8cdbb;text-align:left"><th>Action</th><th>Type</th><th>Strike</th><th>Expiry</th><th style="text-align:right">Mid</th></tr><tr><td style="font-weight:700;color:#2f6c46">BUY</td><td>CALL</td><td>$4.00</td><td>2026-12-18</td><td style="text-align:right">0.55</td></tr><tr><td style="font-weight:700;color:#b23b2e">SELL</td><td>CALL</td><td>$5.00</td><td>2026-12-18</td><td style="text-align:right">0.32</td></tr></table><div style="font-size:.9em">Net <strong>debit $23</strong> &middot; max profit <strong>$77</strong> &middot; max loss <strong>$23</strong> &middot; breakeven <strong>$4.23</strong></div><details style="margin-top:4px"><summary style="cursor:pointer;color:#5b6b8c;font-weight:600">Show math</summary><pre style="white-space:pre-wrap;background:#f3eee4;border:1px solid #d8cdbb;border-radius:6px;padding:10px;font-family:ui-monospace,monospace;font-size:.85em">BUY CALL $4.00 @ 0.55
+SELL CALL $5.00 @ 0.32
+
+Net cost: debit $23  (sum of leg mids x 100)
+Max profit: $77
+Max loss: $23
+Breakeven: $4.23</pre></details></div><div style="border:1px solid #d8cdbb;border-radius:8px;padding:12px 14px;margin:10px 0;background:#fbf8f2"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div><span style="font-weight:700;font-size:1.05em">BORR</span> <span style="color:#5b6b8c;font-weight:600">Bull Call Spread</span></div><div style="font-size:.85em;color:#6b7280">spot $4.42 &middot; insiders bought $36.5M near $3.83</div></div><table style="width:100%;border-collapse:collapse;font-size:.9em;margin:6px 0"><tr style="border-bottom:1px solid #d8cdbb;text-align:left"><th>Action</th><th>Type</th><th>Strike</th><th>Expiry</th><th style="text-align:right">Mid</th></tr><tr><td style="font-weight:700;color:#2f6c46">BUY</td><td>CALL</td><td>$4.00</td><td>2026-12-18</td><td style="text-align:right">0.35</td></tr><tr><td style="font-weight:700;color:#b23b2e">SELL</td><td>CALL</td><td>$5.00</td><td>2026-12-18</td><td style="text-align:right">0.07</td></tr></table><div style="font-size:.9em">Net <strong>debit $28</strong> &middot; max profit <strong>$72</strong> &middot; max loss <strong>$28</strong> &middot; breakeven <strong>$4.28</strong></div><details style="margin-top:4px"><summary style="cursor:pointer;color:#5b6b8c;font-weight:600">Show math</summary><pre style="white-space:pre-wrap;background:#f3eee4;border:1px solid #d8cdbb;border-radius:6px;padding:10px;font-family:ui-monospace,monospace;font-size:.85em">BUY CALL $4.00 @ 0.35
+SELL CALL $5.00 @ 0.07
+
+Net cost: debit $28  (sum of leg mids x 100)
+Max profit: $72
+Max loss: $28
+Breakeven: $4.28</pre></details></div><div style="border:1px solid #d8cdbb;border-radius:8px;padding:12px 14px;margin:10px 0;background:#fbf8f2"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><div><span style="font-weight:700;font-size:1.05em">CRBG</span> <span style="color:#5b6b8c;font-weight:600">Bull Call Spread</span></div><div style="font-size:.85em;color:#6b7280">spot $35.76 &middot; insiders bought $36.2M near $35.37</div></div><table style="width:100%;border-collapse:collapse;font-size:.9em;margin:6px 0"><tr style="border-bottom:1px solid #d8cdbb;text-align:left"><th>Action</th><th>Type</th><th>Strike</th><th>Expiry</th><th style="text-align:right">Mid</th></tr><tr><td style="font-weight:700;color:#2f6c46">BUY</td><td>CALL</td><td>$36.00</td><td>2026-12-18</td><td style="text-align:right">0.50</td></tr><tr><td style="font-weight:700;color:#b23b2e">SELL</td><td>CALL</td><td>$37.00</td><td>2026-12-18</td><td style="text-align:right">0.30</td></tr></table><div style="font-size:.9em">Net <strong>debit $20</strong> &middot; max profit <strong>$80</strong> &middot; max loss <strong>$20</strong> &middot; breakeven <strong>$36.20</strong></div><details style="margin-top:4px"><summary style="cursor:pointer;color:#5b6b8c;font-weight:600">Show math</summary><pre style="white-space:pre-wrap;background:#f3eee4;border:1px solid #d8cdbb;border-radius:6px;padding:10px;font-family:ui-monospace,monospace;font-size:.85em">BUY CALL $36.00 @ 0.50
+SELL CALL $37.00 @ 0.30
+
+Net cost: debit $20  (sum of leg mids x 100)
+Max profit: $80
+Max loss: $20
+Breakeven: $36.20</pre></details></div><div class="interp">This is the step beyond a flat list. For each liquid name we build the defined-risk structures that express the bullish read behind the buy, keep the one with the best reward-to-risk, and show the full math. Some get paid to buy with a put sale near support, others take capped upside with a call spread, anchored a few percent from spot so the options carry real premium. These are setups to consider, not auto-trades. Size them yourself.</div>
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p><strong>KYMR</strong> has the cleanest payoff of the group, a bull call spread for a <strong>$130</strong> debit that caps at <strong>$370</strong> and breaks even at <strong>176.30</strong>. That is roughly <strong>2.8 to 1</strong> on the debit, and the breakeven sits close enough to the current <strong>150.37</strong> to be reachable.</p><p><strong>MGM</strong> offers <strong>$845</strong> on a <strong>$155</strong> debit with a <strong>36.55</strong> breakeven, the fattest ratio here, but <strong>COHR</strong> needs <strong>263.50</strong> against a <strong>195.07</strong> print to pay. Favor <strong>KYMR</strong> and size <strong>COHR</strong> smallest.</p></div>
+</div>
+</details></section><section id="sentiment"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Insider Sentiment</summary>
+<div class="card-meta">
+  <span class="card-num">05</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Buying versus selling</div>
+    <div class="card-title">Insider Sentiment </div>
+  </div>
+</div>
+<div style="display:flex;gap:24px;flex-wrap:wrap;margin:6px 0 12px"><div><div style="font-size:.8em;color:#6b7280">Open-market BUYS (1w)</div><div style="font-size:1.4em;font-weight:700;color:#2f6c46">$3.0B</div><div style="font-size:.8em;color:#6b7280">322 buys</div></div><div><div style="font-size:.8em;color:#6b7280">Open-market SELLS (1w)</div><div style="font-size:1.4em;font-weight:700;color:#b23b2e">$5.3B</div><div style="font-size:.8em;color:#6b7280">542 sells</div></div></div><div class="table-caption">Largest open-market sells this week (context, often mechanical)</div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Insider</th><th>Role</th><th>$ sold</th><th>Avg price</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://www.tradingview.com/chart/?symbol=MDLN" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">MDLN</a></td><td>Bx Mozart Ml-2 Holdco L.P.</td><td>10%</td><td><span style="color:#b23b2e;font-weight:700">$821.6M</span></td><td>$35.06</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=MDLN" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">MDLN</a></td><td>Bcp 8 Holdings Mozart Manager </td><td>10%</td><td><span style="color:#b23b2e;font-weight:700">$821.6M</span></td><td>$35.06</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=MDLN" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">MDLN</a></td><td>Bcp 8 Holdings Mozart Manager </td><td>10%</td><td><span style="color:#b23b2e;font-weight:700">$821.6M</span></td><td>$35.06</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=MDLN" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">MDLN</a></td><td>Bx Mozart Ml-2 Holdco L.P.</td><td>10%</td><td><span style="color:#b23b2e;font-weight:700">$821.6M</span></td><td>$35.06</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=MDLN" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">MDLN</a></td><td>Hellman &amp; Friedman Capital Par</td><td>10%</td><td><span style="color:#b23b2e;font-weight:700">$789.5M</span></td><td>$35.06</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=MDLN" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">MDLN</a></td><td>Hellman &amp; Friedman Capital Par</td><td>10%</td><td><span style="color:#b23b2e;font-weight:700">$789.5M</span></td><td>$35.06</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=PRMB" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">PRMB</a></td><td>Lee Tony W</td><td>Dir, 10%</td><td><span style="color:#b23b2e;font-weight:700">$614.9M</span></td><td>$23.32</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=PRMB" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">PRMB</a></td><td>Orcp Iii De Topco Gp, Llc</td><td>10%</td><td><span style="color:#b23b2e;font-weight:700">$614.9M</span></td><td>$23.32</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=ITGR" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">ITGR</a></td><td>Tarheel Investors Iii L.P.</td><td>10%</td><td><span style="color:#b23b2e;font-weight:700">$603.7M</span></td><td>$127.00</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=ITGR" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">ITGR</a></td><td>Kkr Group Partnership L.P.</td><td>10%</td><td><span style="color:#b23b2e;font-weight:700">$603.7M</span></td><td>$127.00</td></tr>
+  </tbody>
+</table>
+<div class="interp">Insiders sold <strong>$5.3B</strong> and bought <strong>$3.0B</strong> on the open market this week. Dollar selling almost always dwarfs buying, that is structural, executives are paid in stock and sell to diversify. So the sell total is mostly background noise. The signal that matters is the buy side and its breadth: <strong>322</strong> distinct buys this week.</div>
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">Buys are the rare informative event, sells are mostly mechanical (10b5-1 plans, diversification). Watch clusters of buying and unusually large one-off sells, not the raw ratio.</div>
+</details>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p>Selling dwarfs buying, so treat the dollar totals as noise and the buy count as the signal. Insiders filed <strong>322</strong> buys worth <strong>$3.0B</strong> against <strong>542</strong> sells worth <strong>$5.3B</strong>, and the sell side is routine diversification rather than a verdict.</p><p>The <strong>322</strong> open-market buys are what you track. Watch whether that buy count holds above <strong>300</strong> next week.</p></div>
+</div>
+</details></section><section id="prints"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Unusual Options Premium</summary>
+<div class="card-meta">
+  <span class="card-num">06</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Options money that is unusual for the name itself</div>
+    <div class="card-title">Unusual Options Premium </div>
+  </div>
+</div>
+<div class="kpi-strip"><div><div class="kpi-label">Most out of character</div><div class="kpi-value"><strong>ZIM</strong> <span class="sub">1133x norm</span></div></div><div><div class="kpi-label">Names flagged</div><div class="kpi-value"><strong>20</strong></div></div><div><div class="kpi-label">Heavy side</div><div class="kpi-value"><span class="pill pill-green">17 calls</span> <span class="pill pill-red">3 puts</span></div></div></div><div class="chip-bar">Top names: <span class="chip">ZIM</span><span class="chip">CPA</span><span class="chip">DOW</span><span class="chip">DAN</span><span class="chip">DPRO</span><span class="chip">KAI</span></div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Heavy side</th><th>Premium today</th><th>vs own norm</th><th>Trend</th><th>From 52-wk high</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://www.tradingview.com/chart/?symbol=ZIM" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">ZIM</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$222.9M</strong></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">1133x</span></td><td><span style="color:#2f6c46;font-weight:600">above 21-wk</span></td><td>-1%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=CPA" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">CPA</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$9.6M</strong></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">136x</span></td><td><span style="color:#2f6c46;font-weight:600">above 21-wk</span></td><td>-2%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=DOW" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">DOW</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$26.5M</strong></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">29x</span></td><td><span style="color:#b7791f;font-weight:600">below 21-wk</span></td><td>-28%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=DAN" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">DAN</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$1.2M</strong></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">27x</span></td><td><span style="color:#b7791f;font-weight:600">below 21-wk</span></td><td>-42%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=DPRO" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">DPRO</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$584K</strong></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">26x</span></td><td><span style="color:#b7791f;font-weight:600">below 21-wk</span></td><td>-76%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=KAI" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">KAI</a></td><td><span class="pill pill-red">puts</span></td><td><strong>$2.4M</strong></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">20x</span></td><td><span style="color:#b7791f;font-weight:600">below 21-wk</span></td><td>-19%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=STEP" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">STEP</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$3.2M</strong></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">17x</span></td><td><span style="color:#2f6c46;font-weight:600">above 21-wk</span></td><td>-35%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=HCC" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">HCC</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$3.6M</strong></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">17x</span></td><td><span style="color:#b7791f;font-weight:600">below 21-wk</span></td><td>-23%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=KNTK" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">KNTK</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$1.1M</strong></td><td><span class="dots"><span style="color:#2f6c46">&#9679;&#9679;&#9679;</span><span class="off"></span></span><span class="dot-label" style="color:#2f6c46">16x</span></td><td><span style="color:#2f6c46;font-weight:600">above 21-wk</span></td><td>+0%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=B" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">B</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$45.5M</strong></td><td><span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span><span class="dot-label" style="color:#b7791f">14x</span></td><td><span style="color:#b7791f;font-weight:600">below 21-wk</span></td><td>-31%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=NOC" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">NOC</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$9.2M</strong></td><td><span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span><span class="dot-label" style="color:#b7791f">14x</span></td><td><span style="color:#2f6c46;font-weight:600">above 21-wk</span></td><td>-27%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=BIP" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">BIP</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$938K</strong></td><td><span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span><span class="dot-label" style="color:#b7791f">13x</span></td><td><span style="color:#2f6c46;font-weight:600">above 21-wk</span></td><td>+0%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=JHX" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">JHX</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$2.5M</strong></td><td><span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span><span class="dot-label" style="color:#b7791f">13x</span></td><td><span style="color:#2f6c46;font-weight:600">above 21-wk</span></td><td>-7%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=SPGI" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">SPGI</a></td><td><span class="pill pill-red">puts</span></td><td><strong>$4.5M</strong></td><td><span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span><span class="dot-label" style="color:#b7791f">13x</span></td><td><span style="color:#2f6c46;font-weight:600">above 21-wk</span></td><td>-16%</td></tr><tr><td><a href="https://www.tradingview.com/chart/?symbol=IRM" target="_blank" rel="noopener" style="font-weight:700;color:#5b6b8c">IRM</a></td><td><span class="pill pill-green">calls</span></td><td><strong>$2.3M</strong></td><td><span class="dots"><span style="color:#b7791f">&#9679;&#9679;</span><span class="off">&#9675;</span></span><span class="dot-label" style="color:#b7791f">13x</span></td><td><span style="color:#b7791f;font-weight:600">below 21-wk</span></td><td>-22%</td></tr>
+  </tbody>
+</table>
+<div class="interp">These are the names where options money today is most out of character versus their own recent norm, single stocks only. <strong>ZIM</strong> leads with <strong>$222.9M</strong> of call premium, <strong>1133x</strong> its 20-session average, the stock trading above its 21-week line. Heavy call premium is the loud part. We cannot tell from this data whether those contracts were bought or sold, so a put spike can be fear OR someone selling puts to get long. This is a name to go read, not a direction.</div>
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">For each name we compare today's call and put premium to that name's own trailing 20-session average and keep the side that is both large in dollars and well above its norm. The 21-week line and distance from the 52-week high give the chart backdrop. End-of-day aggregate per ticker, no strike, no bought-versus-sold. Read the direction yourself.</div>
+</details>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p><strong>ZIM</strong> is the most anomalous print: <strong>$222.9M</strong> of calls at <strong>1133</strong> times its own norm, with the stock above its 21-week line. That is a single stock trading far outside its baseline, and the chart confirms the direction.</p><p><strong>CPA</strong> adds <strong>$9.6M</strong> of calls at <strong>136</strong> times its norm, also above the line. We cannot tell bought from sold, so the read is manual.</p><p>Watch <strong>ZIM</strong> close over its 21-week line to confirm the flow.</p></div>
+</div>
+</details></section><section id="earnings"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Pre-Earnings Buildup</summary>
+<div class="card-meta">
+  <span class="card-num">07</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Options building up before the report</div>
+    <div class="card-title">Pre-Earnings Buildup </div>
+  </div>
+</div>
+<div class="interp">No names reporting in the next two weeks show an options buildup yet.</div>
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p>Nothing is building yet because no names report into this window. There are no pre-earnings positions to lean on today. Watch the next earnings slate on the desk for the first signs of directional buildup.</p></div>
+</div>
+</details></section><section id="novelty"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Novel & Dormant</summary>
+<div class="card-meta">
+  <span class="card-num">08</span>
+  <div class="card-text">
+    <div class="card-eyebrow">First-ever and reawakened options flow</div>
+    <div class="card-title">Novel &amp; Dormant Tickers </div>
+  </div>
+</div>
+<div class="table-caption">First-ever flow (no options activity in 2 years of daily data)</div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Contracts</th><th>Premium</th><th>Lean</th></tr></thead>
+  <tbody>
+    <tr><td><strong>KASOF</strong></td><td>500</td><td>$39K</td><td><span class="pill pill-green">calls</span></td></tr>
+  </tbody>
+</table>
+<div class="interp">These names printed options flow for the first time in <strong>2 years</strong> of our daily data, or woke up after more than a year of silence. <strong>KASOF</strong> leads today. A name the options tape has never touched suddenly trading size is the novelty itself, often the first footprint of a catalyst the crowd has not priced.</div>
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">Daily-granularity novelty: first or reawakened daily options flow in our 2-year history. It is not an intraday print detector, the data is end-of-day aggregate per name.</div>
+</details>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p><strong>KASOF</strong> shows first-time options flow, and a name the tape has never touched trading fresh size deserves a look. A first print means someone opened a position where none existed, so there is no prior baseline to lean on. Watch <strong>KASOF</strong> for a second print to confirm intent before acting.</p></div>
+</div>
+</details></section><div style="margin:28px 0 4px;padding-top:18px;border-top:2px solid #d8cdbb"><div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#8a7a5c">Money Flow</div><div style="font-size:14px;color:#6b5d44;margin-top:2px">Non-options, daily OHLCV proxies (smart vs dumb money, accumulation, 13F).</div></div><div class="interp"><strong>How this page is built.</strong> Every signal here comes from daily price and volume (the data the system already has). It is a set of money-flow proxies: where a stock closes in its range times its volume, summed over time, plus 13F fund filings. It is non-options and readable. It is <strong>not</strong> a true dark-pool index or a tick-level order-flow imbalance, those need off-exchange trade data the current Polygon plan does not include. Treat these as attention and conviction reads, not proven edges.</div><section id="conviction"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Conviction Board</summary><div class="card-meta"><span class="card-num">&#9733;</span><div class="card-text"><div class="card-eyebrow">Where multiple real flows line up</div><div class="card-title">Conviction Board</div></div></div><div class="interp" style="border-left-color:#2f6c46">&#9733; <strong>Max conviction today:</strong> MRNA with <strong>4</strong> flows aligned. This is as loud as the board gets.</div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Price</th><th>Aligned</th><th>Flows lit</th></tr></thead>
+  <tbody>
+    <tr><td><strong>MRNA</strong></td><td>$243.80</td><td><span style="color:#2f6c46;font-weight:600">4 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">13F &middot; Accumulation &middot; Attention &middot; RS Leader</span></td></tr><tr><td><strong>DIS</strong></td><td>$128.59</td><td><span style="color:#2f6c46;font-weight:600">3 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">13F &middot; Accumulation &middot; Attention</span></td></tr><tr><td><strong>PLTR</strong></td><td>$168.39</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Insider &middot; 13F</span></td></tr><tr><td><strong>TEAM</strong></td><td>$144.98</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Insider &middot; 13F</span></td></tr><tr><td><strong>RELY</strong></td><td>$22.40</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Insider &middot; RS Leader</span></td></tr><tr><td><strong>KYMR</strong></td><td>$173.00</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Insider &middot; Accumulation</span></td></tr><tr><td><strong>MA</strong></td><td>$663.77</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">13F &middot; Accumulation</span></td></tr><tr><td><strong>MGM</strong></td><td>$34.74</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Insider &middot; Accumulation</span></td></tr><tr><td><strong>MRK</strong></td><td>$142.16</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">13F &middot; Attention</span></td></tr><tr><td><strong>REGN</strong></td><td>$969.60</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">13F &middot; Accumulation</span></td></tr><tr><td><strong>ROL</strong></td><td>$37.49</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Insider &middot; Accumulation</span></td></tr><tr><td><strong>SIRI</strong></td><td>$32.50</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Insider &middot; Accumulation</span></td></tr><tr><td><strong>APLE</strong></td><td>$19.61</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Accumulation &middot; RS Leader</span></td></tr><tr><td><strong>HNGE</strong></td><td>$108.54</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Accumulation &middot; RS Leader</span></td></tr><tr><td><strong>LFST</strong></td><td>$13.99</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Attention &middot; RS Leader</span></td></tr><tr><td><strong>SAIC</strong></td><td>$147.23</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Accumulation &middot; RS Leader</span></td></tr><tr><td><strong>SG</strong></td><td>$12.54</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Accumulation &middot; RS Leader</span></td></tr><tr><td><strong>TBBB</strong></td><td>$66.93</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Accumulation &middot; RS Leader</span></td></tr><tr><td><strong>TRGP</strong></td><td>$289.83</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Attention &middot; RS Leader</span></td></tr><tr><td><strong>AER</strong></td><td>$173.38</td><td><span style="color:#2f6c46;font-weight:600">2 flows</span></td><td><span style="color:#5b6b8c;font-weight:600">Accumulation &middot; Attention</span></td></tr>
+  </tbody>
+</table>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p><strong>MRNA</strong> is the only stock on the board with <strong>4</strong> flows in agreement, and that stack is the whole story. Funds added it last quarter, steady accumulation shows up in the daily tape, a volume surge ran with buyers in control, and it has led the market for a year while pulling back to an entry at <strong>$243.80</strong>.</p><p>The other <strong>20</strong> stocks carry at least <strong>2</strong> signals, none more than <strong>4</strong>. When the same name keeps appearing across independent measures of real money, you treat the pullback as the setup and size up toward the <strong>$243.80</strong> level.</p><p>The read flips if that volume surge dries up and accumulation turns to distribution.</p></div>
+</div>
+
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">Each name is scored by how many independent flows it triggers: insider buying, fund 13F buying, daily accumulation, a volume surge with buyers, and relative-strength leadership. Insider and 13F weigh most. Two or more aligned is the bar.</div>
+</details>
+</details></section><section id="smart-dumb"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Smart vs Dumb Money</summary>
+<div class="card-meta">
+  <span class="card-num">01</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Who owns the tape</div>
+    <div class="card-title">Smart vs Dumb Money </div>
+  </div>
+</div>
+
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Regime (last 60 sessions)</th><th>Overnight</th><th>Intraday</th><th>Buy &amp; hold</th></tr></thead>
+  <tbody>
+    <tr><td><strong>SPY</strong></td><td>BTFD overnight, STFR intraday</td><td><span style="color:#2f6c46;font-weight:600">+5.8%</span></td><td><span style="color:#b23b2e;font-weight:600">-10.4%</span></td><td>-5.2%</td></tr><tr><td><strong>QQQ</strong></td><td>BTFD overnight, STFR intraday</td><td><span style="color:#2f6c46;font-weight:600">+3.9%</span></td><td><span style="color:#b23b2e;font-weight:600">-11.7%</span></td><td>-8.3%</td></tr><tr><td><strong>IWM</strong></td><td>BTFD overnight, STFR intraday</td><td><span style="color:#2f6c46;font-weight:600">+5.2%</span></td><td><span style="color:#b23b2e;font-weight:600">-11.9%</span></td><td>-7.3%</td></tr><tr><td><strong>XLK</strong></td><td>BTFD overnight, STFR intraday</td><td><span style="color:#2f6c46;font-weight:600">+4.4%</span></td><td><span style="color:#b23b2e;font-weight:600">-16.6%</span></td><td>-13.0%</td></tr><tr><td><strong>XLF</strong></td><td>BTFD overnight, STFR intraday</td><td><span style="color:#2f6c46;font-weight:600">+5.5%</span></td><td><span style="color:#b23b2e;font-weight:600">-8.0%</span></td><td>-2.9%</td></tr><tr><td><strong>XLE</strong></td><td>BTFD overnight, STFR intraday</td><td><span style="color:#2f6c46;font-weight:600">+4.3%</span></td><td><span style="color:#b23b2e;font-weight:600">-7.7%</span></td><td>-3.7%</td></tr><tr><td><strong>XLV</strong></td><td>Both regimes positive</td><td><span style="color:#2f6c46;font-weight:600">+3.0%</span></td><td><span style="color:#2f6c46;font-weight:600">+2.7%</span></td><td>+5.8%</td></tr><tr><td><strong>XLY</strong></td><td>BTFD overnight, STFR intraday</td><td><span style="color:#2f6c46;font-weight:600">+7.9%</span></td><td><span style="color:#b23b2e;font-weight:600">-4.2%</span></td><td>+3.3%</td></tr><tr><td><strong>XLI</strong></td><td>BTFD overnight, STFR intraday</td><td><span style="color:#2f6c46;font-weight:600">+2.5%</span></td><td><span style="color:#b23b2e;font-weight:600">-6.7%</span></td><td>-4.4%</td></tr>
+  </tbody>
+</table>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p>Overnight holders are getting paid while intraday traders are paying for the privilege. SPY has gained <strong>+5.8%</strong> from close to open this year and lost <strong>-10.4%</strong> from open to close, so the carry sits in the overnight session and the selling hits the day session.</p><p>That regime tells you to buy weakness late in the day and hold through the close, because the edge has lived in the overnight gap. You want evidence the intraday bleed is slowing before you trust a morning breakout.</p><p>The point that flips this is a sustained shift of SPY intraday returns back above zero.</p></div>
+</div>
+
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">Overnight return = open divided by prior close. Intraday = close divided by same-day open. A large, persistent overnight share is the classic institutional footprint.</div>
+</details>
+</details></section><section id="accumulation"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Accumulation Radar</summary>
+<div class="card-meta">
+  <span class="card-num">03</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Stealth buying and selling</div>
+    <div class="card-title">Accumulation Radar </div>
+  </div>
+</div>
+<div class="table-caption">Quiet accumulation (steady inflow, price still flat)</div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Price</th><th>Mkt cap</th><th>Money flow 40d</th><th>Money flow 20d</th><th>40d move</th><th>RVOL</th></tr></thead>
+  <tbody>
+    <tr><td><strong>WKC</strong></td><td>$36.57</td><td>$1.9B</td><td><span style="color:#2f6c46;font-weight:600">+0.16</span></td><td><span style="color:#2f6c46;font-weight:600">+0.09</span></td><td>+0.4%</td><td>1.2x</td></tr><tr><td><strong>OLED</strong></td><td>$82.10</td><td>$3.7B</td><td><span style="color:#2f6c46;font-weight:600">+0.20</span></td><td><span style="color:#2f6c46;font-weight:600">+0.07</span></td><td>+2.9%</td><td>1.2x</td></tr><tr><td><strong>PINS</strong></td><td>$20.07</td><td>$11.7B</td><td><span style="color:#2f6c46;font-weight:600">+0.14</span></td><td><span style="color:#2f6c46;font-weight:600">+0.09</span></td><td>+0.0%</td><td>1.5x</td></tr><tr><td><strong>BLLN</strong></td><td>$105.66</td><td>$4.6B</td><td><span style="color:#2f6c46;font-weight:600">+0.19</span></td><td><span style="color:#2f6c46;font-weight:600">+0.21</span></td><td>-3.1%</td><td>0.9x</td></tr><tr><td><strong>SUNB</strong></td><td>$79.79</td><td>$33.0B</td><td><span style="color:#2f6c46;font-weight:600">+0.17</span></td><td><span style="color:#2f6c46;font-weight:600">+0.05</span></td><td>+3.1%</td><td>3.4x</td></tr><tr><td><strong>GFL</strong></td><td>$42.57</td><td>$18.1B</td><td><span style="color:#2f6c46;font-weight:600">+0.13</span></td><td><span style="color:#2f6c46;font-weight:600">+0.10</span></td><td>+0.7%</td><td>0.6x</td></tr><tr><td><strong>IEX</strong></td><td>$231.66</td><td>$16.7B</td><td><span style="color:#2f6c46;font-weight:600">+0.14</span></td><td><span style="color:#2f6c46;font-weight:600">+0.10</span></td><td>-1.5%</td><td>2.1x</td></tr><tr><td><strong>FRPT</strong></td><td>$61.56</td><td>$3.0B</td><td><span style="color:#2f6c46;font-weight:600">+0.13</span></td><td><span style="color:#2f6c46;font-weight:600">+0.09</span></td><td>+0.4%</td><td>0.9x</td></tr><tr><td><strong>OKTA</strong></td><td>$216.20</td><td>$36.1B</td><td><span style="color:#2f6c46;font-weight:600">+0.13</span></td><td><span style="color:#2f6c46;font-weight:600">+0.24</span></td><td>-1.0%</td><td>1.2x</td></tr><tr><td><strong>MGRC</strong></td><td>$122.94</td><td>$3.0B</td><td><span style="color:#2f6c46;font-weight:600">+0.22</span></td><td><span style="color:#2f6c46;font-weight:600">+0.27</span></td><td>+5.5%</td><td>0.5x</td></tr><tr><td><strong>HTO</strong></td><td>$59.37</td><td>$2.9B</td><td><span style="color:#2f6c46;font-weight:600">+0.14</span></td><td><span style="color:#b23b2e;font-weight:600">-0.06</span></td><td>+1.6%</td><td>1.4x</td></tr><tr><td><strong>OGN</strong></td><td>$13.92</td><td>$3.7B</td><td><span style="color:#2f6c46;font-weight:600">+0.13</span></td><td><span style="color:#2f6c46;font-weight:600">+0.24</span></td><td>+1.6%</td><td>1.4x</td></tr><tr><td><strong>JBS</strong></td><td>$12.77</td><td>$9.9B</td><td><span style="color:#2f6c46;font-weight:600">+0.28</span></td><td><span style="color:#2f6c46;font-weight:600">+0.35</span></td><td>+7.4%</td><td>5.6x</td></tr><tr><td><strong>FICO</strong></td><td>$707.19</td><td>$15.3B</td><td><span style="color:#2f6c46;font-weight:600">+0.13</span></td><td><span style="color:#2f6c46;font-weight:600">+0.13</span></td><td>+2.5%</td><td>0.8x</td></tr><tr><td><strong>CHRW</strong></td><td>$143.68</td><td>$16.8B</td><td><span style="color:#2f6c46;font-weight:600">+0.12</span></td><td><span style="color:#2f6c46;font-weight:600">+0.18</span></td><td>+2.2%</td><td>2.0x</td></tr>
+  </tbody>
+</table>
+<div class="table-caption">Distribution (steady outflow)</div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Price</th><th>Mkt cap</th><th>Money flow 40d</th><th>Money flow 20d</th><th>40d move</th><th>RVOL</th></tr></thead>
+  <tbody>
+    <tr><td><strong>PTC</strong></td><td>$196.52</td><td>$21.3B</td><td><span style="color:#b23b2e;font-weight:600">-0.24</span></td><td><span style="color:#b23b2e;font-weight:600">-0.08</span></td><td>+2.2%</td><td>1.1x</td></tr><tr><td><strong>KFY</strong></td><td>$72.59</td><td>$4.0B</td><td><span style="color:#b23b2e;font-weight:600">-0.21</span></td><td><span style="color:#b23b2e;font-weight:600">-0.36</span></td><td>+1.2%</td><td>2.1x</td></tr><tr><td><strong>TTE</strong></td><td>$86.15</td><td>$188.0B</td><td><span style="color:#b23b2e;font-weight:600">-0.23</span></td><td><span style="color:#b23b2e;font-weight:600">-0.18</span></td><td>+2.1%</td><td>1.6x</td></tr><tr><td><strong>TECH</strong></td><td>$72.88</td><td>$11.4B</td><td><span style="color:#b23b2e;font-weight:600">-0.19</span></td><td><span style="color:#b23b2e;font-weight:600">-0.30</span></td><td>+0.4%</td><td>0.9x</td></tr><tr><td><strong>SYNA</strong></td><td>$116.38</td><td>$4.6B</td><td><span style="color:#b23b2e;font-weight:600">-0.23</span></td><td><span style="color:#b23b2e;font-weight:600">-0.17</span></td><td>-2.8%</td><td>1.0x</td></tr><tr><td><strong>HZO</strong></td><td>$52.98</td><td>$1.2B</td><td><span style="color:#b23b2e;font-weight:600">-0.19</span></td><td><span style="color:#b23b2e;font-weight:600">-0.25</span></td><td>+1.2%</td><td>1.9x</td></tr><tr><td><strong>CVBF</strong></td><td>$21.43</td><td>$3.7B</td><td><span style="color:#b23b2e;font-weight:600">-0.22</span></td><td><span style="color:#b23b2e;font-weight:600">-0.42</span></td><td>-3.1%</td><td>1.2x</td></tr><tr><td><strong>FANG</strong></td><td>$182.88</td><td>$50.9B</td><td><span style="color:#b23b2e;font-weight:600">-0.16</span></td><td><span style="color:#b23b2e;font-weight:600">-0.37</span></td><td>-0.7%</td><td>0.9x</td></tr><tr><td><strong>CZR</strong></td><td>$29.37</td><td>$6.0B</td><td><span style="color:#b23b2e;font-weight:600">-0.17</span></td><td><span style="color:#b23b2e;font-weight:600">-0.08</span></td><td>-0.9%</td><td>1.0x</td></tr><tr><td><strong>UBSI</strong></td><td>$46.26</td><td>$6.2B</td><td><span style="color:#b23b2e;font-weight:600">-0.15</span></td><td><span style="color:#b23b2e;font-weight:600">-0.29</span></td><td>-0.4%</td><td>1.5x</td></tr><tr><td><strong>FRSH</strong></td><td>$12.61</td><td>$3.0B</td><td><span style="color:#b23b2e;font-weight:600">-0.23</span></td><td><span style="color:#b23b2e;font-weight:600">-0.20</span></td><td>-4.6%</td><td>0.7x</td></tr><tr><td><strong>JPM</strong></td><td>$322.31</td><td>$856.8B</td><td><span style="color:#b23b2e;font-weight:600">-0.18</span></td><td><span style="color:#b23b2e;font-weight:600">-0.30</span></td><td>-3.0%</td><td>1.2x</td></tr><tr><td><strong>LTC</strong></td><td>$42.51</td><td>$2.4B</td><td><span style="color:#b23b2e;font-weight:600">-0.14</span></td><td><span style="color:#b23b2e;font-weight:600">-0.15</span></td><td>+0.2%</td><td>1.0x</td></tr><tr><td><strong>NTRS</strong></td><td>$169.05</td><td>$30.6B</td><td><span style="color:#b23b2e;font-weight:600">-0.14</span></td><td><span style="color:#b23b2e;font-weight:600">-0.19</span></td><td>-0.9%</td><td>1.3x</td></tr><tr><td><strong>RVTY</strong></td><td>$153.86</td><td>$16.9B</td><td><span style="color:#b23b2e;font-weight:600">-0.16</span></td><td><span style="color:#b23b2e;font-weight:600">-0.34</span></td><td>-2.2%</td><td>0.6x</td></tr>
+  </tbody>
+</table>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p><strong>WKC</strong> is the name where steady buying is meeting a flat price, and the board is split cleanly. <strong>15</strong> stocks show accumulation against <strong>15</strong> showing distribution, so money is rotating rather than flooding in.</p><p>Steady inflow without a price move means someone is absorbing supply quietly and building a position. That kind of base often resolves higher once the seller finishes.</p><p>The tell to watch is a volume expansion that lifts WKC out of its range, which would confirm the accumulation was real.</p></div>
+</div>
+
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">Money flow 40d/20d range from -1 (heavy selling) to +1 (heavy buying). Accumulation = positive flow with a flat 40-day move. Distribution = negative flow.</div>
+</details>
+</details></section><section id="today"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Today's Money Flow</summary>
+<div class="card-meta">
+  <span class="card-num">04</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Where money showed up (2026-11-30)</div>
+    <div class="card-title">Today&#x27;s Money Flow &amp; Attention </div>
+  </div>
+</div>
+<div class="table-caption">Volume surge, buyers in control (closed near the high)</div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Price</th><th>RVOL</th><th>Close in range</th><th>Money flow (signed $vol)</th></tr></thead>
+  <tbody>
+    <tr><td><strong>MRNA</strong></td><td>$243.80</td><td>3.5x</td><td><span style="color:#2f6c46;font-weight:600">+0.37</span></td><td><span style="color:#2f6c46;font-weight:600">$3.4B</span></td></tr><tr><td><strong>DIS</strong></td><td>$128.59</td><td>2.0x</td><td><span style="color:#2f6c46;font-weight:600">+0.88</span></td><td><span style="color:#2f6c46;font-weight:600">$2.6B</span></td></tr><tr><td><strong>MRK</strong></td><td>$142.16</td><td>2.8x</td><td><span style="color:#2f6c46;font-weight:600">+0.40</span></td><td><span style="color:#2f6c46;font-weight:600">$1.6B</span></td></tr><tr><td><strong>TIGO</strong></td><td>$81.25</td><td>6.7x</td><td><span style="color:#2f6c46;font-weight:600">+0.89</span></td><td><span style="color:#2f6c46;font-weight:600">$1.3B</span></td></tr><tr><td><strong>SMMT</strong></td><td>$20.41</td><td>6.3x</td><td><span style="color:#2f6c46;font-weight:600">+0.91</span></td><td><span style="color:#2f6c46;font-weight:600">$1.2B</span></td></tr><tr><td><strong>SNOW</strong></td><td>$291.21</td><td>2.2x</td><td><span style="color:#2f6c46;font-weight:600">+0.39</span></td><td><span style="color:#2f6c46;font-weight:600">$1.2B</span></td></tr><tr><td><strong>NBIX</strong></td><td>$166.82</td><td>4.9x</td><td><span style="color:#2f6c46;font-weight:600">+0.70</span></td><td><span style="color:#2f6c46;font-weight:600">$1.1B</span></td></tr><tr><td><strong>TXT</strong></td><td>$83.13</td><td>5.3x</td><td><span style="color:#2f6c46;font-weight:600">+0.93</span></td><td><span style="color:#2f6c46;font-weight:600">$1.0B</span></td></tr><tr><td><strong>JBS</strong></td><td>$12.77</td><td>5.6x</td><td><span style="color:#2f6c46;font-weight:600">+1.00</span></td><td><span style="color:#2f6c46;font-weight:600">$863M</span></td></tr><tr><td><strong>CHTR</strong></td><td>$150.23</td><td>3.1x</td><td><span style="color:#2f6c46;font-weight:600">+0.50</span></td><td><span style="color:#2f6c46;font-weight:600">$824M</span></td></tr><tr><td><strong>LII</strong></td><td>$349.10</td><td>4.5x</td><td><span style="color:#2f6c46;font-weight:600">+0.64</span></td><td><span style="color:#2f6c46;font-weight:600">$748M</span></td></tr><tr><td><strong>SUNB</strong></td><td>$79.79</td><td>3.4x</td><td><span style="color:#2f6c46;font-weight:600">+0.86</span></td><td><span style="color:#2f6c46;font-weight:600">$694M</span></td></tr>
+  </tbody>
+</table>
+<div class="table-caption">Volume surge, sellers in control (closed near the low)</div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Price</th><th>RVOL</th><th>Close in range</th><th>Money flow (signed $vol)</th></tr></thead>
+  <tbody>
+    <tr><td><strong>IBM</strong></td><td>$245.24</td><td>2.1x</td><td><span style="color:#b23b2e;font-weight:600">-0.90</span></td><td><span style="color:#b23b2e;font-weight:600">-$2.1B</span></td></tr><tr><td><strong>EQIX</strong></td><td>$983.30</td><td>3.2x</td><td><span style="color:#b23b2e;font-weight:600">-0.81</span></td><td><span style="color:#b23b2e;font-weight:600">-$2.0B</span></td></tr><tr><td><strong>DLR</strong></td><td>$164.08</td><td>3.1x</td><td><span style="color:#b23b2e;font-weight:600">-0.98</span></td><td><span style="color:#b23b2e;font-weight:600">-$1.5B</span></td></tr><tr><td><strong>RIG</strong></td><td>$5.08</td><td>4.8x</td><td><span style="color:#b23b2e;font-weight:600">-1.00</span></td><td><span style="color:#b23b2e;font-weight:600">-$1.4B</span></td></tr><tr><td><strong>MRSH</strong></td><td>$214.75</td><td>2.4x</td><td><span style="color:#b23b2e;font-weight:600">-0.98</span></td><td><span style="color:#b23b2e;font-weight:600">-$1.1B</span></td></tr><tr><td><strong>PGR</strong></td><td>$231.66</td><td>2.1x</td><td><span style="color:#b23b2e;font-weight:600">-0.88</span></td><td><span style="color:#b23b2e;font-weight:600">-$1.1B</span></td></tr><tr><td><strong>DECK</strong></td><td>$83.42</td><td>4.6x</td><td><span style="color:#b23b2e;font-weight:600">-0.70</span></td><td><span style="color:#b23b2e;font-weight:600">-$1.1B</span></td></tr><tr><td><strong>TEL</strong></td><td>$214.74</td><td>2.5x</td><td><span style="color:#b23b2e;font-weight:600">-0.97</span></td><td><span style="color:#b23b2e;font-weight:600">-$1.1B</span></td></tr><tr><td><strong>DKS</strong></td><td>$150.55</td><td>3.0x</td><td><span style="color:#b23b2e;font-weight:600">-0.93</span></td><td><span style="color:#b23b2e;font-weight:600">-$989M</span></td></tr><tr><td><strong>KMI</strong></td><td>$31.98</td><td>2.8x</td><td><span style="color:#b23b2e;font-weight:600">-0.68</span></td><td><span style="color:#b23b2e;font-weight:600">-$822M</span></td></tr><tr><td><strong>SPG</strong></td><td>$233.24</td><td>2.1x</td><td><span style="color:#b23b2e;font-weight:600">-0.99</span></td><td><span style="color:#b23b2e;font-weight:600">-$701M</span></td></tr><tr><td><strong>REG</strong></td><td>$73.87</td><td>7.4x</td><td><span style="color:#b23b2e;font-weight:600">-0.52</span></td><td><span style="color:#b23b2e;font-weight:600">-$697M</span></td></tr>
+  </tbody>
+</table>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p>Money showed up in a broad way with <strong>24</strong> stocks trading heavy, and <strong>MRNA</strong> won the day as the top buyer against <strong>IBM</strong> as the top seller on 2026-11-30. Heavy volume across two dozen names tells you this was a session with real participation, not a drift.</p><p>MRNA leading the buy side lines up with its <strong>4</strong> flows and confirms the accumulation read. IBM on the sell side is the counterweight, so watch whether that selling spreads or stays contained to one large holder.</p></div>
+</div>
+
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">RVOL = today volume divided by the 20-day average. Close in range from -1 (closed at the low) to +1 (closed at the high). Signed dollar volume = close-location times dollar volume.</div>
+</details>
+</details></section><section id="rs-leaders"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; RS Leaders Dip</summary>
+<div class="card-meta">
+  <span class="card-num">05</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Strong stocks offering an entry</div>
+    <div class="card-title">RS Leaders Dip </div>
+  </div>
+</div>
+
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Price</th><th>1y vs SPY</th><th>20d vs SPY</th><th>Off 20d high</th></tr></thead>
+  <tbody>
+    <tr><td><strong>MRNA</strong></td><td>$243.80</td><td><span style="color:#2f6c46;font-weight:600">+867%</span></td><td><span style="color:#2f6c46;font-weight:600">+13.0%</span></td><td>-9.4%</td></tr><tr><td><strong>ETON</strong></td><td>$65.13</td><td><span style="color:#2f6c46;font-weight:600">+294%</span></td><td><span style="color:#2f6c46;font-weight:600">+27.8%</span></td><td>-4.8%</td></tr><tr><td><strong>SYRE</strong></td><td>$106.20</td><td><span style="color:#2f6c46;font-weight:600">+249%</span></td><td><span style="color:#2f6c46;font-weight:600">+13.0%</span></td><td>-2.6%</td></tr><tr><td><strong>ORKA</strong></td><td>$107.00</td><td><span style="color:#2f6c46;font-weight:600">+243%</span></td><td><span style="color:#2f6c46;font-weight:600">+13.5%</span></td><td>-2.3%</td></tr><tr><td><strong>MANE</strong></td><td>$131.22</td><td><span style="color:#2f6c46;font-weight:600">+240%</span></td><td><span style="color:#b23b2e;font-weight:600">-3.0%</span></td><td>-16.2%</td></tr><tr><td><strong>SEZL</strong></td><td>$147.46</td><td><span style="color:#2f6c46;font-weight:600">+143%</span></td><td><span style="color:#2f6c46;font-weight:600">+12.4%</span></td><td>-8.9%</td></tr><tr><td><strong>RLAY</strong></td><td>$18.99</td><td><span style="color:#2f6c46;font-weight:600">+129%</span></td><td><span style="color:#2f6c46;font-weight:600">+6.5%</span></td><td>-6.9%</td></tr><tr><td><strong>CAKE</strong></td><td>$111.60</td><td><span style="color:#2f6c46;font-weight:600">+126%</span></td><td><span style="color:#2f6c46;font-weight:600">+2.1%</span></td><td>-7.0%</td></tr><tr><td><strong>FIGS</strong></td><td>$22.72</td><td><span style="color:#2f6c46;font-weight:600">+126%</span></td><td><span style="color:#2f6c46;font-weight:600">+9.6%</span></td><td>-2.9%</td></tr><tr><td><strong>RVMD</strong></td><td>$179.38</td><td><span style="color:#2f6c46;font-weight:600">+123%</span></td><td><span style="color:#b23b2e;font-weight:600">-3.2%</span></td><td>-10.4%</td></tr><tr><td><strong>DFTX</strong></td><td>$33.64</td><td><span style="color:#2f6c46;font-weight:600">+111%</span></td><td><span style="color:#b23b2e;font-weight:600">-4.4%</span></td><td>-4.9%</td></tr><tr><td><strong>HNGE</strong></td><td>$108.54</td><td><span style="color:#2f6c46;font-weight:600">+109%</span></td><td><span style="color:#b23b2e;font-weight:600">-2.0%</span></td><td>-11.9%</td></tr><tr><td><strong>LFST</strong></td><td>$13.99</td><td><span style="color:#2f6c46;font-weight:600">+105%</span></td><td><span style="color:#2f6c46;font-weight:600">+7.4%</span></td><td>-4.2%</td></tr><tr><td><strong>TBBB</strong></td><td>$66.93</td><td><span style="color:#2f6c46;font-weight:600">+102%</span></td><td><span style="color:#2f6c46;font-weight:600">+21.3%</span></td><td>-4.4%</td></tr><tr><td><strong>AMLX</strong></td><td>$30.88</td><td><span style="color:#2f6c46;font-weight:600">+98%</span></td><td><span style="color:#2f6c46;font-weight:600">+10.0%</span></td><td>-2.9%</td></tr>
+  </tbody>
+</table>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p><strong>MRNA</strong> has led the market with a <strong>+867%</strong> one-year gain and is pulling back toward an entry at <strong>$243.80</strong>, which is exactly where you want to buy strength. A stock that has outrun everything for a year and then dips gives you a defined level to work against instead of chasing the high.</p><p><strong>RELY</strong> at <strong>$22.40</strong> also shows up as a leader pulling back, so the pattern has company. Buy the dip in the strongest names while the pullback holds above the prior base.</p><p>A break below the entry level on heavy volume would tell you the leadership is cracking.</p></div>
+</div>
+
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">1y vs SPY = how much the stock beat the market over a year (leadership). 20d vs SPY = is the relative strength still holding. Off 20d high = how deep the current pullback is.</div>
+</details>
+</details></section><section id="inst13f"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Institutional 13F</summary>
+<div class="card-meta">
+  <span class="card-num">06</span>
+  <div class="card-text">
+    <div class="card-eyebrow">What the funds did (filed 2026-11-16)</div>
+    <div class="card-title">Institutional 13F Flow </div>
+  </div>
+</div>
+<div class="table-caption">Biggest net buying across tracked funds</div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Company</th><th>Net change</th><th>Funds</th><th>Added / Trimmed</th></tr></thead>
+  <tbody>
+    <tr><td><strong>SPY</strong></td><td>State Street Spdr S&amp;P 500 </td><td><span style="color:#2f6c46;font-weight:600">$43.9B</span></td><td>27</td><td>+18 / -9</td></tr><tr><td><strong>META</strong></td><td>Meta Platforms, Inc., Clas</td><td><span style="color:#2f6c46;font-weight:600">$26.1B</span></td><td>58</td><td>+36 / -20</td></tr><tr><td><strong>MSFT</strong></td><td>Microsoft Corporation</td><td><span style="color:#2f6c46;font-weight:600">$22.5B</span></td><td>53</td><td>+26 / -23</td></tr><tr><td><strong>AAPL</strong></td><td>Apple, Inc.</td><td><span style="color:#2f6c46;font-weight:600">$21.3B</span></td><td>37</td><td>+11 / -19</td></tr><tr><td><strong>NVDA</strong></td><td>Nvidia Corp - Us</td><td><span style="color:#2f6c46;font-weight:600">$20.0B</span></td><td>43</td><td>+26 / -15</td></tr><tr><td><strong>VOO</strong></td><td>Vanguard S&amp;P 500 Etf - Us </td><td><span style="color:#2f6c46;font-weight:600">$7.9B</span></td><td>14</td><td>+8 / -5</td></tr><tr><td><strong>QQQ</strong></td><td>Invesco Qqq Trust Series 1</td><td><span style="color:#2f6c46;font-weight:600">$7.7B</span></td><td>17</td><td>+8 / -8</td></tr><tr><td><strong>PLTR</strong></td><td>Palantir Technologies Inc </td><td><span style="color:#2f6c46;font-weight:600">$6.1B</span></td><td>21</td><td>+11 / -9</td></tr><tr><td><strong>HYG</strong></td><td>Ishares Iboxx High Yield C</td><td><span style="color:#2f6c46;font-weight:600">$5.1B</span></td><td>16</td><td>+13 / -0</td></tr><tr><td><strong>TLT</strong></td><td>Ishares-Leh 20</td><td><span style="color:#2f6c46;font-weight:600">$4.7B</span></td><td>15</td><td>+8 / -7</td></tr><tr><td><strong>DHR</strong></td><td>Danaher Corp.</td><td><span style="color:#2f6c46;font-weight:600">$4.5B</span></td><td>36</td><td>+18 / -14</td></tr><tr><td><strong>CRM</strong></td><td>Salesforce, Inc.</td><td><span style="color:#2f6c46;font-weight:600">$4.1B</span></td><td>27</td><td>+11 / -12</td></tr><tr><td><strong>SHOP</strong></td><td>Shopify Inc - Us</td><td><span style="color:#2f6c46;font-weight:600">$4.1B</span></td><td>27</td><td>+13 / -12</td></tr><tr><td><strong>IBIT</strong></td><td>Ishares Bitcoin Trust Etf </td><td><span style="color:#2f6c46;font-weight:600">$3.8B</span></td><td>13</td><td>+10 / -2</td></tr><tr><td><strong>MRNA</strong></td><td>Moderna Inc - Us</td><td><span style="color:#2f6c46;font-weight:600">$3.7B</span></td><td>18</td><td>+10 / -7</td></tr>
+  </tbody>
+</table>
+<div class="table-caption">Biggest net selling</div>
+
+<table class="data-table">
+  <thead><tr><th>Ticker</th><th>Company</th><th>Net change</th><th>Funds</th><th>Added / Trimmed</th></tr></thead>
+  <tbody>
+    <tr><td><strong>IVV</strong></td><td>Ishares Core S&amp;P 500 Etf -</td><td><span style="color:#b23b2e;font-weight:600">-$24.6B</span></td><td>12</td><td>+3 / -9</td></tr><tr><td><strong>XOM</strong></td><td>Exxonmobil Holdings Corp -</td><td><span style="color:#b23b2e;font-weight:600">-$9.5B</span></td><td>20</td><td>+1 / -19</td></tr><tr><td><strong>EA</strong></td><td>Electronic Arts Inc - Us</td><td><span style="color:#b23b2e;font-weight:600">-$9.3B</span></td><td>19</td><td>+0 / -19</td></tr><tr><td><strong>SMH</strong></td><td>Vaneck Semiconductor Etf -</td><td><span style="color:#b23b2e;font-weight:600">-$8.3B</span></td><td>19</td><td>+15 / -4</td></tr><tr><td><strong>MU</strong></td><td>Micron Technology Inc - Us</td><td><span style="color:#b23b2e;font-weight:600">-$8.0B</span></td><td>31</td><td>+18 / -12</td></tr><tr><td><strong>CAT</strong></td><td>Caterpillar, Inc.</td><td><span style="color:#b23b2e;font-weight:600">-$5.5B</span></td><td>24</td><td>+12 / -7</td></tr><tr><td><strong>AXP</strong></td><td>American Express Co.</td><td><span style="color:#b23b2e;font-weight:600">-$4.8B</span></td><td>31</td><td>+17 / -10</td></tr><tr><td><strong>SNDK</strong></td><td>Sandisk Corp/De - Us</td><td><span style="color:#b23b2e;font-weight:600">-$4.5B</span></td><td>27</td><td>+13 / -13</td></tr><tr><td><strong>TSLA</strong></td><td>Tesla Inc - Us</td><td><span style="color:#b23b2e;font-weight:600">-$4.1B</span></td><td>28</td><td>+15 / -11</td></tr><tr><td><strong>GE</strong></td><td>General Electric Co - Us</td><td><span style="color:#b23b2e;font-weight:600">-$4.0B</span></td><td>23</td><td>+9 / -13</td></tr><tr><td><strong>WDC</strong></td><td>Western Digital Corp - Us</td><td><span style="color:#b23b2e;font-weight:600">-$3.5B</span></td><td>23</td><td>+13 / -9</td></tr><tr><td><strong>APP</strong></td><td>Applovin Corp - Us</td><td><span style="color:#b23b2e;font-weight:600">-$3.5B</span></td><td>32</td><td>+14 / -13</td></tr><tr><td><strong>IEF</strong></td><td>Ishares 7-10 Year Treasury</td><td><span style="color:#b23b2e;font-weight:600">-$3.5B</span></td><td>11</td><td>+5 / -6</td></tr><tr><td><strong>KLAC</strong></td><td>Kla Corp - Us</td><td><span style="color:#b23b2e;font-weight:600">-$3.3B</span></td><td>22</td><td>+16 / -5</td></tr><tr><td><strong>ASML</strong></td><td>Asml Holding Nv - Us Ny Re</td><td><span style="color:#b23b2e;font-weight:600">-$3.3B</span></td><td>29</td><td>+13 / -15</td></tr>
+  </tbody>
+</table>
+
+<div class="ai-take">
+  <div class="ai-take-label">AI read</div>
+  <div class="ai-take-text"><p>Funds were buyers of broad index exposure last quarter, with <strong>SPY</strong> the biggest net buy and <strong>IVV</strong> the biggest net sell as of 2026-11-16. That is slow, lagged money reported weeks after the quarter closes, so treat it as context and not a trade signal.</p><p>The swap from IVV into SPY is a shift in vehicle more than a change in risk appetite, since both track the same index. Watch the next filing to see if that rotation reverses or widens into single stocks.</p></div>
+</div>
+
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">Net change = sum of position value added minus trimmed across all tracked funds this quarter. 13F filings lag the trade by up to 45 days, so treat it as positioning, not timing.</div>
+</details>
+</details></section><section id="receipts"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Receipts</summary>
+<div class="card-meta">
+  <span class="card-num">07</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Dated calls, tracked over time</div>
+    <div class="card-title">Receipts </div>
+  </div>
+</div>
+
+
+<table class="data-table">
+  <thead><tr><th>Called</th><th>Source</th><th>Ticker</th><th>Entry</th><th>Now</th><th>Return</th></tr></thead>
+  <tbody>
+    <tr><td>2026-11-30</td><td>Accumulation</td><td><strong>WKC</strong></td><td>$36.57</td><td>$36.57</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Accumulation</td><td><strong>SUNB</strong></td><td>$79.79</td><td>$79.79</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Accumulation</td><td><strong>PINS</strong></td><td>$20.07</td><td>$20.07</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Accumulation</td><td><strong>OLED</strong></td><td>$82.10</td><td>$82.10</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Accumulation</td><td><strong>BLLN</strong></td><td>$105.66</td><td>$105.66</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Attention</td><td><strong>MRNA</strong></td><td>$243.80</td><td>$243.80</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Attention</td><td><strong>MRK</strong></td><td>$142.16</td><td>$142.16</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Attention</td><td><strong>DIS</strong></td><td>$128.59</td><td>$128.59</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Conviction</td><td><strong>TEAM</strong></td><td>$144.98</td><td>$144.98</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Conviction</td><td><strong>RELY</strong></td><td>$22.40</td><td>$22.40</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Conviction</td><td><strong>PLTR</strong></td><td>$168.39</td><td>$168.39</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Conviction</td><td><strong>MRNA</strong></td><td>$243.80</td><td>$243.80</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Conviction</td><td><strong>DIS</strong></td><td>$128.59</td><td>$128.59</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Insider</td><td><strong>SHMD</strong></td><td>$2.06</td><td>$2.06</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Insider</td><td><strong>PLTR</strong></td><td>$168.39</td><td>$168.39</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Insider</td><td><strong>NFRX</strong></td><td>$26.53</td><td>$26.53</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Insider</td><td><strong>KYMR</strong></td><td>$173.00</td><td>$173.00</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>Insider</td><td><strong>KNOP</strong></td><td>$9.09</td><td>$9.09</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>RS Leader</td><td><strong>SYRE</strong></td><td>$106.20</td><td>$106.20</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>RS Leader</td><td><strong>ORKA</strong></td><td>$107.00</td><td>$107.00</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>RS Leader</td><td><strong>MRNA</strong></td><td>$243.80</td><td>$243.80</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>RS Leader</td><td><strong>MANE</strong></td><td>$131.22</td><td>$131.22</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-30</td><td>RS Leader</td><td><strong>ETON</strong></td><td>$65.13</td><td>$65.13</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-27</td><td>Accumulation</td><td><strong>SWKS</strong></td><td>$86.66</td><td>$85.12</td><td><span style="color:#b23b2e;font-weight:600">-1.8%</span></td></tr><tr><td>2026-11-27</td><td>Accumulation</td><td><strong>SUNB</strong></td><td>$76.63</td><td>$79.79</td><td><span style="color:#2f6c46;font-weight:600">+4.1%</span></td></tr><tr><td>2026-11-27</td><td>Accumulation</td><td><strong>HTO</strong></td><td>$59.65</td><td>$59.37</td><td><span style="color:#b23b2e;font-weight:600">-0.5%</span></td></tr><tr><td>2026-11-27</td><td>Accumulation</td><td><strong>DV</strong></td><td>$13.62</td><td>$13.62</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-27</td><td>Accumulation</td><td><strong>DKNG</strong></td><td>$17.83</td><td>$17.83</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-27</td><td>Attention</td><td><strong>QFIN</strong></td><td>$4.82</td><td>$4.73</td><td><span style="color:#b23b2e;font-weight:600">-1.8%</span></td></tr><tr><td>2026-11-27</td><td>Attention</td><td><strong>DV</strong></td><td>$13.62</td><td>$13.62</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-27</td><td>Attention</td><td><strong>ATAT</strong></td><td>$40.92</td><td>$40.30</td><td><span style="color:#b23b2e;font-weight:600">-1.5%</span></td></tr><tr><td>2026-11-27</td><td>Conviction</td><td><strong>TEAM</strong></td><td>$145.95</td><td>$144.98</td><td><span style="color:#b23b2e;font-weight:600">-0.7%</span></td></tr><tr><td>2026-11-27</td><td>Conviction</td><td><strong>PLTR</strong></td><td>$172.17</td><td>$168.39</td><td><span style="color:#b23b2e;font-weight:600">-2.2%</span></td></tr><tr><td>2026-11-27</td><td>Conviction</td><td><strong>MRNA</strong></td><td>$228.64</td><td>$243.80</td><td><span style="color:#2f6c46;font-weight:600">+6.6%</span></td></tr><tr><td>2026-11-27</td><td>Conviction</td><td><strong>KOD</strong></td><td>$111.51</td><td>$118.26</td><td><span style="color:#2f6c46;font-weight:600">+6.1%</span></td></tr><tr><td>2026-11-27</td><td>Conviction</td><td><strong>DIS</strong></td><td>$127.24</td><td>$128.59</td><td><span style="color:#2f6c46;font-weight:600">+1.1%</span></td></tr><tr><td>2026-11-27</td><td>Insider</td><td><strong>SHMD</strong></td><td>$1.91</td><td>$2.06</td><td><span style="color:#2f6c46;font-weight:600">+7.9%</span></td></tr><tr><td>2026-11-27</td><td>Insider</td><td><strong>PLTR</strong></td><td>$172.17</td><td>$168.39</td><td><span style="color:#b23b2e;font-weight:600">-2.2%</span></td></tr><tr><td>2026-11-27</td><td>Insider</td><td><strong>NFRX</strong></td><td>$26.53</td><td>$26.53</td><td><span style="color:#2f6c46;font-weight:600">+0.0%</span></td></tr><tr><td>2026-11-27</td><td>Insider</td><td><strong>MGM</strong></td><td>$35.29</td><td>$34.74</td><td><span style="color:#b23b2e;font-weight:600">-1.6%</span></td></tr><tr><td>2026-11-27</td><td>Insider</td><td><strong>KNOP</strong></td><td>$9.01</td><td>$9.09</td><td><span style="color:#2f6c46;font-weight:600">+0.9%</span></td></tr><tr><td>2026-11-27</td><td>RS Leader</td><td><strong>SYRE</strong></td><td>$104.62</td><td>$106.20</td><td><span style="color:#2f6c46;font-weight:600">+1.5%</span></td></tr><tr><td>2026-11-27</td><td>RS Leader</td><td><strong>MRNA</strong></td><td>$228.64</td><td>$243.80</td><td><span style="color:#2f6c46;font-weight:600">+6.6%</span></td></tr><tr><td>2026-11-27</td><td>RS Leader</td><td><strong>KOD</strong></td><td>$111.51</td><td>$118.26</td><td><span style="color:#2f6c46;font-weight:600">+6.1%</span></td></tr><tr><td>2026-11-27</td><td>RS Leader</td><td><strong>ETON</strong></td><td>$66.88</td><td>$65.13</td><td><span style="color:#b23b2e;font-weight:600">-2.6%</span></td></tr>
+  </tbody>
+</table>
+<div class="interp">Every pick the page surfaces is logged with its entry the day it appears, then tracked. <strong>2590</strong> calls on the board so far. These are dated receipts, the wins and the losses side by side, no cherry-picking and no win-rate spin. Let the record build over time.</div>
+<details class="how-to-read">
+  <summary class="how-to-read-label">How to read</summary>
+  <div class="how-to-read-text">Each row is a pick logged on its date at that day's close, with the return to the latest close. Insider and accumulation calls play out over weeks, attention surges over days.</div>
+</details>
+</details></section><section id="flow-report"><details style="margin:6px 0"><summary style="cursor:pointer;color:#5b6b8c;font-weight:700;font-size:.95em;letter-spacing:.3px;padding:6px 0">&#9656; Flow Report</summary>
+<div class="card-meta">
+  <span class="card-num">08</span>
+  <div class="card-text">
+    <div class="card-eyebrow">Ready to paste into your newsletter</div>
+    <div class="card-title">Flow Report </div>
+  </div>
+</div>
+<button onclick="navigator.clipboard.writeText(document.getElementById('frsrc').textContent)" style="background:#2f2a26;color:#f7f3ec;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:.85em;margin-bottom:10px">Copy for newsletter</button><pre id="frsrc" style="white-space:pre-wrap;background:#f3eee4;border:1px solid #d8cdbb;border-radius:8px;padding:16px;font-family:ui-monospace,monospace;font-size:.9em;line-height:1.55"># Flow Report, week of 2026-11-30
+
+The money is lining up behind a short list of names where several independent flows point the same way. The standouts are where fund buying, daily accumulation, and volume with buyers in control overlap.
+
+**MRNA** near **$243.80**. Four flows agree here: funds added it last quarter, the daily tape shows steady accumulation, a volume surge ran with buyers in control, and it has led the market for a year while pulling back to an entry. That is the cleanest setup on the board, and the pullback gives you a level to work against.
+
+**DIS** near **$128.59**. Three flows line up: funds added it last quarter, accumulation is steady, and the volume surge came with buyers in control. The price has not run away yet, so the buying looks like it is still building.
+
+**PLTR** near **$168.39**. Insiders are buying in the open market and funds added it last quarter. Executives spending their own cash at the market price alongside institutional demand is a combination worth tracking.
+
+**TEAM** near **$144.98**. The same pairing shows up here: open-market insider buys plus fund buying last quarter. Two independent pools of money reached the same conclusion.
+
+**RELY** near **$22.40**. Insiders are buying, and the stock has led the market for a year and is pulling back to an entry. A leader with insider support into a dip is a name to keep on your radar.
+
+These are starting points for your own work, not signals to chase.</pre><div class="interp">This block is written from the Conviction Board in the author's voice, no jargon and no win-rate. Copy it, tighten it, ship it. The names change as the flows change.</div></details></section>
+    <footer class="page-footer">Insider data snapshot 2026-11-30, options flow 2026-11-27, money-flow proxies 2026-11-30. Structures are defined-risk expressions anchored at the insider buy level, math is deterministic spread arithmetic on last-price mids, approximate. Built 2026-11-30 23:48 UTC. Not financial advice.</footer>
+  </main>
+</div>
+<script>
+(function() {
+  // Highlight the active TOC link based on visible section, no scroll animation on click
+  function setActive(id) {
+    document.querySelectorAll('nav.toc a').forEach(a => {
+      const href = a.getAttribute('href') || '';
+      a.classList.toggle('active', href === '#' + id);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('nav.toc a').forEach(a => {
+      a.addEventListener('click', function(e) {
+        const href = this.getAttribute('href') || '';
+        const id = href.replace(/^#/, '');
+        if (!id) return;
+        e.preventDefault();
+        const target = document.getElementById(id);
+        if (target) {
+          // Instant jump (no scroll animation)
+          target.scrollIntoView({ behavior: 'auto', block: 'start' });
+          history.replaceState(null, '', '#' + id);
+          setActive(id);
+        }
+      });
+    });
+    // Initial highlight from hash
+    const initial = (window.location.hash || '').replace(/^#/, '');
+    if (initial) setActive(initial);
+  });
+})();
+</script>
+</body></html>
