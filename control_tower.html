@@ -1,0 +1,163 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Control Tower, research + decide</title>
+<style>
+:root{--bg:#f4efe6;--ink:#2b2622;--mut:#8a8175;--line:#ddd3c4;--card:#fbf8f1;--panel:#fffdf7;
+--green:#2f6c46;--red:#a23b30;--amber:#9a7d2e;--blue:#3a6b8a;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:80px}
+.layout{display:grid;grid-template-columns:230px 1fr;max-width:1320px;margin:0 auto}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:22px 16px;border-right:1px solid var(--line);background:var(--card)}
+.side .brand{font:800 17px/1.2 Georgia,serif;margin-bottom:4px}
+.side .back{display:block;color:var(--green);text-decoration:none;font-size:12px;font-weight:600;margin-bottom:16px}
+.side h3{font:800 10px/1 sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:16px 0 7px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.side a{display:block;color:var(--ink);text-decoration:none;font-size:13px;padding:4px 0}
+.side a:hover{color:var(--green)}
+.side .eod{margin-top:20px;font:700 11px/1.3 monospace;color:var(--mut)}
+main{padding:26px 30px;min-width:0}
+h1{font:700 26px/1.2 Georgia,serif;margin:0 0 6px}
+.lede{font-size:15px;max-width:760px;margin:0 0 10px}
+.lede b{font-weight:700}
+.thesis{font:600 14px/1.45 Georgia,serif;color:var(--green);border-left:3px solid var(--green);padding:6px 0 6px 12px;margin:0 0 18px;max-width:760px}
+.nrow{display:block;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:7px}
+.nrow-top{display:flex;align-items:center;gap:12px}
+.nrow-title{flex:1;font-size:13px;color:var(--ink)}
+.nrow-found{font-size:12.5px;color:var(--mut);margin-top:5px;line-height:1.4}
+h2{font:800 13px/1 sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:30px 0 6px;border-bottom:2px solid var(--line);padding-bottom:8px;scroll-margin-top:14px}
+h2 .n{color:var(--ink);background:var(--line);border-radius:20px;font-size:11px;padding:2px 9px;margin-left:6px}
+.hint{color:var(--mut);font-size:12px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.card.night{border-left:4px solid var(--blue)}
+.card.step{border-left:4px solid var(--amber)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card-title{font-weight:700;font-size:14px;line-height:1.35}
+.date{font:700 11px/1 monospace;color:var(--mut);white-space:nowrap}
+.badgerow{margin-top:8px}
+.badge{display:inline-block;font:700 11px/1 sans-serif;border-radius:20px;padding:5px 11px}
+.badge.v-good{background:#e7f0e9;color:#235638}.badge.v-dead{background:#f3e6e3;color:#8f3327}
+.badge.v-soft{background:#f4eeda;color:#7c6420}.badge.v-neutral{background:#efe9dd;color:#6b6358}
+.n-sum{font-size:13px;margin-top:8px;color:var(--ink)}
+.n-rawwrap{margin-top:8px}
+.n-rawwrap summary{font-size:11px;color:var(--mut);cursor:pointer}
+.n-raw{font:11.5px/1.45 ui-monospace,Menlo,monospace;margin-top:6px;padding:6px 9px;border-radius:6px;background:#f1ebe0;color:var(--mut);word-break:break-word}
+.n-raw.v-good{background:#e7f0e9;color:#235638}.n-raw.v-dead{background:#f3e6e3;color:#8f3327}
+.n-raw.v-soft{background:#f4eeda;color:#7c6420}.n-raw.v-neutral{background:#efe9dd;color:#6b6358}
+.n-meta{font-size:11px;color:var(--mut);margin-top:8px}.n-meta .rep{font-family:monospace}
+.th-row{display:flex;gap:9px;margin-top:7px;font-size:12.5px}
+.th-lbl{flex:0 0 62px;color:var(--mut);font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.th-val{flex:1;color:var(--ink)}
+.tag-prop{font:700 9px/1 sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--green);border-radius:20px;padding:3px 8px;white-space:nowrap}
+.acts{display:flex;gap:8px;margin-top:11px;padding-top:11px;border-top:1px dotted var(--line)}
+.acts button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 16px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.1s}
+.acts .go{color:var(--green)} .acts .nogo{color:var(--mut)}
+.acts button:hover{border-color:var(--ink)}
+.card.sel-go{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+.card.sel-go .go{background:var(--green);color:#fff;border-color:var(--green)}
+.card.sel-nogo{opacity:.4}
+.card.sel-nogo .nogo{background:var(--mut);color:#fff;border-color:var(--mut)}
+.empty{color:var(--mut);font-style:italic;font-size:12px;padding:10px 2px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:var(--ink);color:#f4efe6;padding:11px 20px;display:flex;align-items:center;gap:16px;font-size:13px;z-index:9}
+.bar b{color:#fff}
+.bar button{background:#2f6c46;color:#fff;border:none;border-radius:7px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer}
+.bar button.clear{background:transparent;border:1px solid #6b6258;color:#cfc6b8}
+#export{display:none;margin:14px 0 0}
+#export textarea{width:100%;height:200px;border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 monospace;background:var(--card);color:var(--ink)}
+@media(max-width:680px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}main{padding:20px}}
+/* Last night, one headline + folded detail */
+.latest{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:13px 15px;margin-bottom:10px}
+.latest-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.latest-sum{font-size:14px;line-height:1.45}
+.nights-more{margin-top:2px}
+.nights-more>summary{cursor:pointer;color:var(--mut);font-size:13px;font-weight:700;padding:6px 0;list-style:none}
+.nights-more>summary::-webkit-details-marker{display:none}
+.nights-more>summary:before{content:"▸ ";color:var(--mut)}
+.nights-more[open]>summary:before{content:"▾ "}
+.nights-more .nights-list{margin-top:10px}
+.step-line{font-size:13px;margin-top:7px;color:var(--ink);line-height:1.45}
+.cl{font-size:13px;margin-top:8px;line-height:1.45;color:var(--ink)}
+.cl-k{display:block;font:700 10px/1.3 sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin-bottom:2px}
+</style></head><body>
+<div class=layout>
+<nav class=side>
+  <div class=brand>🗼 Control Tower</div>
+  <a class=back href="ceo_dashboard.html">← CEO dashboard</a>
+  <h3>Sections</h3>
+  <a href="#lastnight">Last night</a>
+  <a href="#decisions">Run tonight</a>
+  
+  <h3>Related</h3>
+  <a href="night_findings.html">Research log</a>
+  <div class=eod>2026-12-31</div>
+</nav>
+<main>
+<section id=overview>
+<h1>Control Tower</h1>
+<p class=lede>Each night, the research agent takes <b>one</b> trading idea and tests whether it really makes money or just got lucky. Below: last night's result, and what to run next.</p>
+</section>
+
+<h2 id=lastnight>🌙 Last night</h2>
+<div class=hint>What the agent found, and what to do about it.</div>
+<div class="latest"><div class="latest-top"><span class="badge v-soft">🟡 Not sure yet</span><span class="date">2026-12-31</span></div><div class="cl"><span class="cl-k">What we found</span> The RSI Breadth CAPITULATION and PMO double flag fired Nov 20 at SPY 689.81, but entry is late: the average gain left is 3.96% over days 26 to 60. Whether that beats normal is unproven.</div><div class="cl"><span class="cl-k">Next step</span> Treat the signal as half-spent: do not add fresh at 728, and give it a GO only for the remaining window to mid-February.</div></div><details class="nights-more"><summary>See the 7 earlier nights</summary><div class="nights-list"><div class="nrow"><div class="nrow-top"><span class="badge v-dead">❌ Dead end</span><span class="nrow-title">Large-cap rebound theme not proven</span><span class="date">2026-12-28</span></div><div class="nrow-found">The market is currently wide (equal-weight RSP beating SPY by 0.38%, 36.8% of stocks above their 50-day). In 25 past cases the next 60 days were 3.5 points worse, no real difference, so the data does not support the theme.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-soft">🟡 Not sure yet</span><span class="nrow-title">Fast VIX recovery, only 6 cases</span><span class="date">2026-12-24</span></div><div class="nrow-found">Only 6 fast rebounds from the November-style VIX 36 spike, too few to judge. Fast rebounds held better in 1 of 6 cases versus 1 of 12 for slow ones, with smaller dips, but it is not proven.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-dead">❌ Dead end</span><span class="nrow-title">Nov knife-catching failure loop rejected</span><span class="date">2026-12-21</span></div><div class="nrow-found">Cutting the failed November dip-buys (PU10, PU20, BO10, BO20 screeners) gave no reliable improvement. The idea even flipped in November 2026, and pre-2025 history exists only for ETFs, so there is nothing to trade.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-soft">🟡 Not sure yet</span><span class="nrow-title">TRIN climax buy and sell, too thin</span><span class="date">2026-12-17</span></div><div class="nrow-found">TRIN climax sell signals (16/11/7 cases at 5/20/60 days) and buy signals (32/15/9) show no reliable edge. None of those days overlapped the RSI Breadth capitulation days, so they are untested against it.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-dead">❌ Dead end</span><span class="nrow-title">SPHB/SPLV momentum direction rejected</span><span class="date">2026-12-14</span></div><div class="nrow-found">Reading the high-beta versus low-vol ratio SPHB/SPLV in the momentum direction failed all six cases. The best long at 60 days had 20 trades and no edge over the 200-day average, and shorts lost at every horizon.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-soft">🟡 Not sure yet</span><span class="nrow-title">VIX CrossDown rule could not be rebuilt</span><span class="date">2026-12-10</span></div><div class="nrow-found">The exact K5_019 VIX 10-day cross-down rule could not be found in the script, database, or archived sessions. No simple variant reproduced the 25 down to 24 count, so the test was not run rather than guessing the rule.</div></div><div class="nrow"><div class="nrow-top"><span class="badge v-dead">❌ Dead end</span><span class="nrow-title">Portfolio volatility targeting rejected</span><span class="date">2026-12-03</span></div><div class="nrow-found">Scaling the book to a 15% annual volatility target (with a 25-day EWMA, 2x cap) made Sharpe worse, from +0.03 to -0.25, and deepened the worst drawdown from -32.2% to -36.1%. The 10% and 20% targets also failed.</div></div></div></details>
+
+<h2 id=decisions>🎯 Run tonight: your call <span class=n>3</span></h2>
+<div class=hint>Tap <b>GO</b> on what to run tonight, <b>NOGO</b> to skip, then <b>Copy plan</b> and paste it back to me. That is all you need to do here.</div>
+<div class=grid><div class="card step" data-id="s0"><div class="card-top"><span class="card-title">Defensive Rotation three duels, where now</span></div><div class="cl"><span class="cl-k">What it tests</span> Counts how many of the 3 defensive-versus-growth duels are on across 21-day and 252-day windows, using lib/defensive_rotation.py, and checks whether today&#x27;s market regime is the B6-validated cell.</div><div class="cl"><span class="cl-k">Why it matters</span> If two or three duels and the right regime line up, it gives a rule-based rotation out of cyclicals into defensives; if not, no move yet.</div><div class="acts"><button class="go" data-id="s0" data-act="go">✓ GO</button><button class="nogo" data-id="s0" data-act="nogo">✕ NOGO</button></div></div><div class="card step" data-id="s1"><div class="card-top"><span class="card-title">Does past Sharpe predict future Sharpe</span></div><div class="cl"><span class="cl-k">What it tests</span> For each screener in signal_archive (score 65 or higher), it compares the trailing 126-day Sharpe of its trades with the next 63 days, using rank correlation across all screeners.</div><div class="cl"><span class="cl-k">Why it matters</span> If past Sharpe predicts future Sharpe, you size up proven screeners; if not, stop judging systems by recent results.</div><div class="acts"><button class="go" data-id="s1" data-act="go">✓ GO</button><button class="nogo" data-id="s1" data-act="nogo">✕ NOGO</button></div></div><div class="card step" data-id="s2"><div class="card-top"><span class="card-title">Sell volatility only in high VRP and contango</span></div><div class="cl"><span class="cl-k">What it tests</span> Tests the Sinclair rule on the VIX minus 20-day realized volatility premium (above 70th percentile) plus VIX3M/VIX contango at 1.10 or more, across three arms: always sell vol, high VRP only, high VRP and contango.</div><div class="cl"><span class="cl-k">Why it matters</span> If high VRP plus contango beats always selling, it becomes a timing rule for short-vol bets; if not, the VIX-RV spread stays a crash gauge only.</div><div class="acts"><button class="go" data-id="s2" data-act="go">✓ GO</button><button class="nogo" data-id="s2" data-act="nogo">✕ NOGO</button></div></div></div>
+
+
+
+<div id=export><textarea readonly></textarea></div>
+</main>
+</div>
+
+<div class=bar>
+  <span><b id=gocount>0</b> GO queued</span>
+  <button class=clear onclick="ntReset()">Reset</button>
+  <button onclick="ntCopy()">📋 Copy plan for Claude Code</button>
+</div>
+
+<script>
+const KEY="night_board_v1";
+const FRAG={"s0": {"title": "[PLAY] Defensive Rotation 3 duels après la correction : où en est le signal ?", "base": "claude: SOURCE = #7 du framework (3/3 contrarian +11 % à 60 j, n=36) et B6 du 29/06 dans `research_log.md`, qui l'a passé STRICT_VALID dans une cellule de régime. Lis le skill `kerberos-macro` AVANT. Relis dans le log B6 QUELLE cellule de régime a passé la barre, et ne joue que celle-là. Calcule avec `lib/defensive_rotation.py` l'état des 3 duels défensif vs croissance (fenêtres de 21 j et 252 j) jour par jour du 01/11 au 04/12/2026. Questions : (1) combien de duels sur 3 sont allumés aujourd'hui ? (2) le régime du jour correspond-il à la cellule validée ? (3) si c'est LIVE, quel véhicule : SPY, ou le côté croissance du duel le plus extrême ? Niveaux via `lib/trade_archetypes.plan_levels`. Si c'est PAS LIVE, donne la distance au déclenchement (quel ratio, combien de %). Fraîcheur EOD vérifiée. OUTPUT : note Trade Desk de 10 lignes. Le Trade Desk reste la seule source de picks : la note est un intrant pour lui, elle ne remplace pas son choix. Termine par : VERDICT: LIVE / PAS LIVE, duels x/3, régime OK/KO, R/R ou distance au déclenchement."}, "s1": {"title": "[BOOK] Lo, Adaptive Markets : le Sharpe passé d'un screener prédit-il son Sharpe futur ?", "base": "claude: SOURCE = angle 5, Lo « Adaptive Markets » (ch. 7-8 : un edge s'érode quand il est adopté, l'efficience change avec l'écologie du marché). C'est un livre `unmined` dans `lab/reading_list.md`. Le Fade UNUSUAL du 12/11 a montré que le label DEAD de `edge_lifecycle` venait du bruit récent. Ce test répond donc à la question en amont : y a-t-il une PERSISTANCE de l'edge ? RÈGLE : pour chaque screener de `signal_archive` (score ≥ 65, cooldown max_holding), Sharpe glissant des trades sur 126 j (t−126 → t), puis Sharpe des 63 j suivants. Test 1 : corrélation de rang (Spearman) poolée et par screener entre Sharpe passé et futur. Test 2 de la règle de Lo : un screener dont le Sharpe 252 j baisse de plus de 50 % par rapport à son pic garde-t-il un Sharpe futur plus bas que les autres ? DATA : `signal_archive` avec les prix Polygon (2021-09 → 2026-12). N_BONF = 2 tests × 2 horizons (63/126 j) = 4. DOCTRINE : MCPT 5000 en permutant les étiquettes de screener entre fenêtres, Bonferroni, block bootstrap par blocs de 63 j, walk-forward en 3 folds, DSR. Pas de cross-check des 8 crises ici, car c'est de la méta-validation : remplace-le par une vérification sur 2022 et avril 2025 (la persistance tombe-t-elle en crise ?). OUTPUT : `lib/edge_persistence.py`, `Wiki/reports/2026-12-07_lo_edge_persistence.html`, et l'entrée Lo dans `lab/reading_list.md` passée en `partial` avec l'hypothèse et le verdict. Si la persistance est nulle, note que `edge_lifecycle` ne doit plus servir à couper un screener. Termine par : VERDICT: STRICT_VALID / MARGINAL / REJECT, ρ Spearman, p_block, p_bonf, folds x/3."}, "s2": {"title": "[BOOK] Sinclair : vendre de la vol quand la prime est haute ET que la courbe est en contango", "base": "claude: SOURCE = angle 5, Sinclair « Positional Option Trading » (ch. 5-6 : la variance premium se capte mieux en contango, le backwardation est le moment où elle se paie). C'est la règle notée « non testée » dans `lab/reading_list.md`. Nouvel angle par rapport au REJECT #18 VIX-RV Spread : #18 a été jugé sur les crashes de SPY. Ici on juge le P&L d'un vendeur de vol, qui est la variable de Sinclair. RÈGLE : P&L proxy d'un variance swap 1 mois = VIX(t)² − RV_SPX(t → t+21)², avec RV en close-to-close annualisée. VRP_HAUT = VIX − RV20 passée ≥ percentile 70 en expanding. CONTANGO = VIX3M/VIX ≥ 1,10. Trois bras : (a) toujours vendre, (b) VRP_HAUT seul, (c) VRP_HAUT ET CONTANGO. La question porte sur le gain de (c) par rapport à (b) : Sharpe et surtout la queue gauche (pire mois, CVaR 5 %). DATA : VIX et VIX3M en CSV CBOE gratuits (VIX3M depuis 2007, VXV), SPX en CSV CBOE, `lib/vxv_vix_backwardation.py` pour le ratio. Pas de tick options : le proxy est au niveau de l'indice. Mois chevauchants : cooldown de 21 j. N_BONF = 2 comparaisons × 2 métriques = 4. DOCTRINE : 8 étapes, MCPT 5000, Bonferroni, block bootstrap de longueur ≥ 21 j, walk-forward en 3 folds (2007-2013 / 2014-2019 / 2020-2026), DSR. CROSS-CHECK sur les 8 crises : (c) était-il à plat avant 2008, août 2015, fév. 2018, mars 2020, et nov. 2026 ? OUTPUT : `lib/sinclair_vrp_contango.py`, `Wiki/reports/2026-12-07_sinclair_vrp_contango.html`, et l'entrée Sinclair à jour dans `lab/reading_list.md` (hypothèse, verdict, et `mined` si tout est épuisé). Termine par : VERDICT: STRICT_VALID / MARGINAL / REJECT, ΔSharpe (c)-(b), ΔCVaR 5 %, p_block, p_bonf, crises évitées x/8."}};
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}}
+function save(o){localStorage.setItem(KEY,JSON.stringify(o))}
+function paint(){
+  const st=load();let g=0;
+  document.querySelectorAll(".card.step").forEach(c=>{
+    const s=st[c.dataset.id];
+    c.classList.toggle("sel-go",s==="go");
+    c.classList.toggle("sel-nogo",s==="nogo");
+    if(s==="go")g++;
+  });
+  document.getElementById("gocount").textContent=g;
+}
+document.querySelectorAll(".acts button").forEach(b=>b.addEventListener("click",()=>{
+  const st=load(),id=b.dataset.id,act=b.dataset.act;
+  st[id]=(st[id]===act)?undefined:act;   // re-click same = clear
+  if(!st[id])delete st[id];
+  save(st);paint();
+}));
+function ntCopy(){
+  const st=load(),go=[];
+  document.querySelectorAll(".card.step").forEach(c=>{
+    if(st[c.dataset.id]==="go"&&FRAG[c.dataset.id])go.push(FRAG[c.dataset.id]);
+  });
+  let txt;
+  if(!go.length){txt="No GO selected. Hit GO on the next steps you want the night agent to run.";}
+  else{
+    txt="Queue these for the research night agent, turn each into a research_queue.md brief "
+      +"(house rigor: permutation \u22655000, Bonferroni, block bootstrap, 8-crisis cross-check, "
+      +"end with a VERDICT line) and append them to the TOP of the VPS queue "
+      +"(/opt/screeners/lab/research_queue.md):\n\n"
+      +go.map((f,i)=>(i+1)+") "+f.title+(f.base?"\n   base: "+f.base:"")).join("\n\n");
+  }
+  const ex=document.getElementById("export"),ta=ex.querySelector("textarea");
+  ex.style.display="block";ta.value=txt;ta.select();
+  try{navigator.clipboard.writeText(txt);}catch(e){}
+  ex.scrollIntoView({behavior:"smooth"});
+}
+function ntReset(){if(confirm("Clear all GO/NOGO?")){localStorage.removeItem(KEY);paint();}}
+paint();
+</script>
+</body></html>
